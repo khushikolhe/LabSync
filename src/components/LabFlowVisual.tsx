@@ -76,46 +76,10 @@ export function LabFlowVisual() {
     <div
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="animate-float-gentle mx-auto max-w-4xl rounded-2xl border border-slate-200/90 bg-white/90 p-5 shadow-[0_14px_40px_-15px_rgba(37,99,235,0.14)] backdrop-blur-md sm:p-7"
+      className="mx-auto max-w-4xl rounded-2xl border border-slate-200/90 bg-white/90 p-5 shadow-[0_14px_40px_-15px_rgba(37,99,235,0.14)] backdrop-blur-md sm:p-7"
     >
-      {/* Animated Route Flow Header */}
+      {/* Interactive Stage Tabs */}
       <div className="relative">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 800 36"
-          className="pointer-events-none hidden w-full sm:block"
-          preserveAspectRatio="none"
-        >
-          <defs>
-            <linearGradient id="flowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.6" />
-              <stop offset="50%" stopColor="#6366F1" stopOpacity="0.6" />
-              <stop offset="100%" stopColor="#10B981" stopOpacity="0.7" />
-            </linearGradient>
-          </defs>
-          <path
-            id="labRoutePath"
-            d="M 80 18 C 220 4, 340 32, 400 18 C 460 4, 580 32, 720 18"
-            fill="none"
-            stroke="#E2E8F0"
-            strokeWidth="2"
-          />
-          <path
-            d="M 80 18 C 220 4, 340 32, 400 18 C 460 4, 580 32, 720 18"
-            fill="none"
-            stroke="url(#flowGrad)"
-            strokeWidth="2.5"
-            className="animate-dash-flow"
-          />
-          <circle r="4.5" fill="#2563EB" opacity="0.9">
-            <animateMotion
-              dur="4.5s"
-              repeatCount="indefinite"
-              path="M 80 18 C 220 4, 340 32, 400 18 C 460 4, 580 32, 720 18"
-            />
-          </circle>
-        </svg>
-
         <div
           role="tablist"
           aria-label="Interactive lab lifecycle"
