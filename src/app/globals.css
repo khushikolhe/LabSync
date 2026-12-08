@@ -11,19 +11,28 @@
 .bg-hero-mesh {
   background-color: #f8fafc;
   background-image:
-    radial-gradient(at 15% 15%, rgba(59, 130, 246, 0.12) 0px, transparent 50%),
-    radial-gradient(at 85% 10%, rgba(16, 185, 129, 0.1) 0px, transparent 48%),
-    radial-gradient(at 50% 80%, rgba(99, 102, 241, 0.08) 0px, transparent 55%);
+    radial-gradient(at 15% 15%, rgba(59, 130, 246, 0.13) 0px, transparent 50%),
+    radial-gradient(at 85% 10%, rgba(16, 185, 129, 0.11) 0px, transparent 48%),
+    radial-gradient(at 50% 80%, rgba(99, 102, 241, 0.09) 0px, transparent 55%);
+}
+
+.bg-light-dot-grid {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.28) 1px, transparent 1px);
+  background-size: 26px 26px;
 }
 
 .bg-subtle-wash {
-  background-image: linear-gradient(135deg, rgba(239, 246, 255, 0.7) 0%, rgba(236, 253, 245, 0.55) 100%);
+  background-image: linear-gradient(
+    135deg,
+    rgba(239, 246, 255, 0.78) 0%,
+    rgba(236, 253, 245, 0.6) 100%
+  );
 }
 
 @keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -43,20 +52,50 @@
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-6px);
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes orb-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(28px, -18px, 0) scale(1.06);
+  }
+}
+
+@keyframes orb-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-26px, 20px, 0) scale(1.05);
+  }
+}
+
+@keyframes route-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
   }
 }
 
 .animate-fade-up {
-  animation: fade-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-fade-up-delay-1 {
-  animation: fade-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+  animation: fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
 }
 
 .animate-fade-up-delay-2 {
-  animation: fade-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+  animation: fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
 }
 
 .animate-dash-flow {
@@ -68,6 +107,35 @@
   animation: float-gentle 6s ease-in-out infinite;
 }
 
+.animate-orb-a {
+  animation: orb-drift-a 14s ease-in-out infinite;
+}
+
+.animate-orb-b {
+  animation: orb-drift-b 16s ease-in-out infinite;
+}
+
+.animate-route-pulse {
+  animation: route-pulse 3.2s ease-in-out infinite;
+}
+
+/* Scroll-triggered reveal transitions (visible at rest if JS inactive or reduced motion) */
+.reveal-on-scroll {
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-hidden {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -76,6 +144,10 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .reveal-hidden {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 

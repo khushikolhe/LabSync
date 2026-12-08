@@ -65,7 +65,7 @@ export function LabFlowVisual() {
     if (paused) return;
     const id = setInterval(() => {
       setActiveIdx((prev) => (prev + 1) % STAGES.length);
-    }, 3600);
+    }, 3400);
     return () => clearInterval(id);
   }, [paused]);
 
@@ -76,36 +76,44 @@ export function LabFlowVisual() {
     <div
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="mx-auto max-w-4xl rounded-2xl border border-slate-200/90 bg-white/90 p-5 shadow-sm backdrop-blur-xs sm:p-7"
+      className="animate-float-gentle mx-auto max-w-4xl rounded-2xl border border-slate-200/90 bg-white/90 p-5 shadow-[0_14px_40px_-15px_rgba(37,99,235,0.14)] backdrop-blur-md sm:p-7"
     >
-      {/* Animated Flow Connector Header */}
+      {/* Animated Route Flow Header */}
       <div className="relative">
         <svg
           aria-hidden="true"
-          viewBox="0 0 800 32"
+          viewBox="0 0 800 36"
           className="pointer-events-none hidden w-full sm:block"
           preserveAspectRatio="none"
         >
           <defs>
             <linearGradient id="flowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.45" />
-              <stop offset="50%" stopColor="#6366F1" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#10B981" stopOpacity="0.55" />
+              <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.6" />
+              <stop offset="50%" stopColor="#6366F1" stopOpacity="0.6" />
+              <stop offset="100%" stopColor="#10B981" stopOpacity="0.7" />
             </linearGradient>
           </defs>
           <path
-            d="M 80 16 C 220 4, 340 28, 400 16 C 460 4, 580 28, 720 16"
+            id="labRoutePath"
+            d="M 80 18 C 220 4, 340 32, 400 18 C 460 4, 580 32, 720 18"
             fill="none"
             stroke="#E2E8F0"
             strokeWidth="2"
           />
           <path
-            d="M 80 16 C 220 4, 340 28, 400 16 C 460 4, 580 28, 720 16"
+            d="M 80 18 C 220 4, 340 32, 400 18 C 460 4, 580 32, 720 18"
             fill="none"
             stroke="url(#flowGrad)"
             strokeWidth="2.5"
             className="animate-dash-flow"
           />
+          <circle r="4.5" fill="#2563EB" opacity="0.9">
+            <animateMotion
+              dur="4.5s"
+              repeatCount="indefinite"
+              path="M 80 18 C 220 4, 340 32, 400 18 C 460 4, 580 32, 720 18"
+            />
+          </circle>
         </svg>
 
         <div
@@ -126,14 +134,16 @@ export function LabFlowVisual() {
                   setActiveIdx(idx);
                   setPaused(true);
                 }}
-                className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition-[border-color,background-color,transform] duration-200 ${
+                className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition-[border-color,background-color,transform,box-shadow] duration-200 ${
                   isActive
-                    ? "border-blue-200 bg-gradient-to-br from-blue-50/90 to-indigo-50/60 text-blue-800 shadow-2xs"
+                    ? " -translate-y-0.5 border-blue-200 bg-gradient-to-br from-blue-50/90 to-indigo-50/70 text-blue-800 shadow-xs"
                     : "border-slate-200/80 bg-white text-slate-600 hover:-translate-y-0.5 hover:border-slate-300 hover:text-slate-900"
                 }`}
               >
                 <Icon
-                  className={`h-4 w-4 shrink-0 ${isActive ? "text-blue-600" : "text-slate-400"}`}
+                  className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
+                    isActive ? "scale-110 text-blue-600" : "text-slate-400"
+                  }`}
                   aria-hidden="true"
                 />
                 <span className="text-[13px] font-medium leading-tight">{stage.title}</span>
@@ -145,7 +155,7 @@ export function LabFlowVisual() {
 
       {/* Live Animated Stage Preview */}
       <div className="mt-5 grid gap-5 rounded-xl border border-slate-200/80 bg-subtle-wash p-5 sm:grid-cols-12 sm:items-center">
-        <div className="space-y-2 sm:col-span-7">
+        <div key={active.id} className="animate-fade-up space-y-2 sm:col-span-7">
           <div className="flex items-center gap-2 text-blue-700">
             <ActiveIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="text-sm font-semibold text-slate-900">{active.title}</span>
@@ -154,7 +164,7 @@ export function LabFlowVisual() {
           <p className="text-[13px] leading-relaxed text-slate-500">{active.highlightNote}</p>
         </div>
 
-        <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 sm:col-span-5">
+        <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:col-span-5">
           <div className="flex items-center justify-between gap-2 text-[13px]">
             <span className="text-slate-500">{active.metricLabel}</span>
             <span className="inline-flex items-center gap-1.5 font-medium tabular-nums text-emerald-700">
@@ -170,7 +180,7 @@ export function LabFlowVisual() {
             {active.bars.map((height, i) => (
               <div
                 key={i}
-                className={`flex-1 rounded-[2px] transition-[height,background-color] duration-300 ease-out ${
+                className={`flex-1 rounded-[2px] transition-[height,background-color] duration-500 ease-out ${
                   height <= 25
                     ? "bg-amber-400"
                     : height <= 70
