@@ -1,0 +1,150 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  STUDENT
+  ADMIN
+}
+
+enum PurposeCategory {
+  FINAL_YEAR_PROJECT
+  COURSE_LAB_EXAM
+  CAPSTONE_PROJECT
+  RESEARCH
+  HOBBY_CLUB
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  ISSUED
+  RETURNED_GOOD
+  RETURNED_DAMAGED
+  CANCELLED
+}
+
+enum DamageSeverity {
+  MINOR_DAMAGE
+  MAJOR_DAMAGE
+  MISSING
+}
+
+enum HoldStatus {
+  UNRESOLVED
+  RESOLVED
+}
+
+model User {
+  id           String             @id @default(cuid())
+  name         String
+  email        String             @unique
+  passwordHash String
+  role         UserRole           @default(STUDENT)
+  rollNumber   String?            @unique
+  department   String             @default("Electronics & Computer Engineering")
+  createdAt    DateTime           @default(now())
+
+  borrowRequests BorrowRequest[]
+  damageFlags    DamageFlag[]
+  noDuesCert     NoDuesCertificate?
+  auditLogs      AuditLog[]
+}
+
+model Component {
+  id                 String   @id @default(cuid())
+  name               String
+  sku                String   @unique
+  category           String
+  voltageRange       String
+  interfaceType      String
+  compatibilityNotes String   @default("")
+  totalStock         Int
+  damagedStock       Int      @default(0)
+  location           String
+  description        String   @default("")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  borrowRequests BorrowRequest[]
+  damageFlags    DamageFlag[]
+}
+
+model BorrowRequest {
+  id              String          @id @default(cuid())
+  studentId       String
+  componentId     String
+  quantity        Int
+  purposeCategory PurposeCategory
+  purposeDetail   String
+  neededFrom      DateTime
+  returnDate      DateTime
+  status          RequestStatus   @default(PENDING)
+  priorityScore   Int             @default(0)
+  priorityReason  String          @default("")
+  adminNote       String?
+  approvedAt      DateTime?
+  issuedAt        DateTime?
+  returnedAt      DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  student    User        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  component  Component   @relation(fields: [componentId], references: [id], onDelete: Cascade)
+  damageFlag DamageFlag?
+
+  @@index([componentId, status])
+  @@index([studentId, status])
+}
+
+model DamageFlag {
+  id              String         @id @default(cuid())
+  studentId       String
+  requestId       String         @unique
+  componentId     String
+  quantityDamaged Int            @default(1)
+  severity        DamageSeverity
+  notes           String
+  status          HoldStatus     @default(UNRESOLVED)
+  resolutionNote  String?
+  restoredToStock Boolean        @default(false)
+  createdAt       DateTime       @default(now())
+  resolvedAt      DateTime?
+
+  student   User          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  request   BorrowRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  component Component     @relation(fields: [componentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId, status])
+}
+
+model NoDuesCertificate {
+  id          String   @id @default(cuid())
+  studentId   String   @unique
+  referenceId String   @unique
+  issuedAt    DateTime @default(now())
+  isValid     Boolean  @default(true)
+
+  student User @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  action     String
+  entityType String
+  entityId   String
+  metadata   String   @default("{}")
+  createdAt  DateTime @default(now())
+
+  actor User @relation(fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
