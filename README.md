@@ -156,4 +156,4 @@ npm run build   # Builds production bundle
 
 ## Live Application Link
 
-> **[Pending Deployment]** — Live Vercel URL will be added here once the prototype build and deployment are complete.
+- **Production URL:** [https://labsync-silk.vercel.app](https://labsync-silk.vercel.app)
