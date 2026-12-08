@@ -2,12 +2,46 @@
 
 @theme {
   --font-sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --color-canvas: #f4f7fb;
-  --color-surface: #ffffff;
-  --color-surface-muted: #f8fafc;
-  --color-brand: #2563eb;
-  --color-brand-hover: #1d4ed8;
-  --color-brand-soft: #eff6ff;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+.bg-circuit-grid {
+  background-color: #090d16;
+  background-image:
+    radial-gradient(rgba(30, 41, 59, 0.9) 1px, transparent 1px),
+    radial-gradient(circle at 50% 0%, rgba(6, 182, 212, 0.12), transparent 55%);
+  background-size: 24px 24px, 100% 100%;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-fade-up-delay-1 {
+  animation: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+.animate-fade-up-delay-2 {
+  animation: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+}
+
+.animate-fade-up-delay-3 {
+  animation: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -25,7 +59,11 @@
   .no-print {
     display: none !important;
   }
+  :root {
+    color-scheme: light;
+  }
   body {
     background: #ffffff !important;
+    color: #0f172a !important;
   }
 }

@@ -12,22 +12,22 @@ export function ForecastStrip({ points, usableStock }: ForecastStripProps) {
 
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center justify-between text-[13px] text-slate-600">
+      <div className="flex items-center justify-between text-[13px] text-slate-400">
         <span>14-day stock forecast</span>
-        <span className="font-medium tabular-nums text-slate-900">
+        <span className="font-mono font-medium tabular-nums text-slate-200">
           {points[0]?.availableQty ?? 0}/{usableStock} free today
         </span>
       </div>
       <div
-        className="flex h-7 items-end gap-1 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-1"
+        className="flex h-7 items-end gap-1 rounded-lg border border-slate-800 bg-[#090D16] px-2 py-1.5"
         role="img"
         aria-label={`14-day stock forecast starting at ${points[0]?.availableQty ?? 0} of ${usableStock} usable units`}
       >
         {points.map((pt) => {
-          const pct = Math.max(10, Math.round((pt.availableQty / maxVal) * 100));
+          const pct = Math.max(12, Math.round((pt.availableQty / maxVal) * 100));
           let barColor = "bg-emerald-500";
           if (pt.availableQty === 0) {
-            barColor = pt.overdueHeldQty > 0 ? "bg-red-500" : "bg-red-300";
+            barColor = pt.overdueHeldQty > 0 ? "bg-red-500" : "bg-red-500/40";
           } else if (pt.isLowStock) {
             barColor = "bg-amber-500";
           }
