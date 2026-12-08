@@ -13,7 +13,6 @@ import {
   CheckCircle2,
   GitCompareArrows,
   Calendar,
-  MapPin,
   X,
   ArrowRight,
   ExternalLink,
@@ -129,23 +128,19 @@ const PURPOSE_LABELS: Record<string, string> = {
 const TAB_META: Record<StudentTab, { title: string; description: string }> = {
   overview: {
     title: "Student Overview",
-    description:
-      "Track your active hardware loans, Digital No-Dues status, and recent activity.",
+    description: "Your current loans, No-Dues clearance, and quick shortcuts.",
   },
   catalog: {
-    title: "Hardware Catalog & Forecasting",
-    description:
-      "Check date-window availability, inspect 14-day stock projections, and swap out-of-stock parts.",
+    title: "Hardware Catalog",
+    description: "Check date-window availability and compatible alternatives.",
   },
   requests: {
     title: "My Loans & Requests",
-    description:
-      "Follow every booking from pending priority review through pickup, issue, and return.",
+    description: "Track approval status, due dates, and returns.",
   },
   nodues: {
-    title: "No-Dues Clearance & Holds",
-    description:
-      "View real-time clearance eligibility, your public verification ID, and any damage holds.",
+    title: "No-Dues & Holds",
+    description: "Verify clearance eligibility and check any equipment holds.",
   },
 };
 
@@ -312,7 +307,7 @@ export function StudentPortal({ user }: { user: SessionUser }) {
       setPurposeDetail("");
       setBanner({
         type: "success",
-        text: `Reserved ${modalQty}x ${selectedItem.name} (Priority Score: ${data.priority?.priorityScore}/100). Awaiting Lab Admin approval.`,
+        text: `Reserved ${modalQty}x ${selectedItem.name} (Priority ${data.priority?.priorityScore}/100). Awaiting Lab Admin review.`,
       });
       setActiveTab("requests");
       await Promise.all([fetchCatalog(), fetchPersonalData()]);
@@ -333,7 +328,7 @@ export function StudentPortal({ user }: { user: SessionUser }) {
         setBanner({ type: "error", text: data.error?.message || "Failed to cancel request." });
         return;
       }
-      setBanner({ type: "success", text: "Pending request cancelled and reserved stock released." });
+      setBanner({ type: "success", text: "Pending request cancelled and stock released." });
       await Promise.all([fetchCatalog(), fetchPersonalData()]);
     } finally {
       setCancellingId(null);
@@ -378,9 +373,9 @@ export function StudentPortal({ user }: { user: SessionUser }) {
         <button
           type="button"
           onClick={() => Promise.all([fetchCatalog(), fetchPersonalData()])}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-[#111827] px-3.5 py-2 text-sm font-medium text-slate-200 transition-colors duration-150 hover:border-cyan-500/40 hover:text-white"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors duration-150 hover:bg-slate-50 hover:text-slate-900"
         >
-          <RefreshCw className="h-4 w-4 text-cyan-400" aria-hidden="true" />
+          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
           <span className="hidden sm:inline">Refresh</span>
         </button>
       }
@@ -390,8 +385,8 @@ export function StudentPortal({ user }: { user: SessionUser }) {
           role="status"
           className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${
             banner.type === "success"
-              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
-              : "border-red-500/30 bg-red-500/10 text-red-200"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+              : "border-red-200 bg-red-50 text-red-800"
           }`}
         >
           <span>{banner.text}</span>
@@ -399,7 +394,7 @@ export function StudentPortal({ user }: { user: SessionUser }) {
             type="button"
             onClick={() => setBanner(null)}
             aria-label="Dismiss notification"
-            className="cursor-pointer rounded p-1 hover:bg-white/10"
+            className="cursor-pointer rounded p-1 hover:bg-black/5"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -409,63 +404,55 @@ export function StudentPortal({ user }: { user: SessionUser }) {
       {unresolvedHolds.length > 0 && (
         <div
           role="alert"
-          className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-red-200"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50/90 p-4 text-red-900"
         >
-          <div className="flex items-start gap-3">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-400" aria-hidden="true" />
-            <div>
-              <h2 className="text-sm font-semibold text-white">
-                Borrowing paused: unresolved damage hold
-              </h2>
-              <p className="mt-0.5 text-[13px] text-red-200">
-                Settle {unresolvedHolds.length} damage flag(s) with the Lab Admin to unlock new
-                requests and restore No-Dues clearance.
-              </p>
-            </div>
+          <div className="flex items-center gap-2.5 text-sm">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-red-600" aria-hidden="true" />
+            <span>
+              <strong>Borrowing paused:</strong> settle {unresolvedHolds.length} unresolved hold(s)
+              with the Lab Admin.
+            </span>
           </div>
           <button
             type="button"
             onClick={() => setActiveTab("nodues")}
-            className="cursor-pointer rounded-lg border border-red-500/40 bg-[#090D16] px-3 py-1.5 text-[13px] font-semibold text-red-300 hover:bg-red-500/20"
+            className="cursor-pointer rounded-lg border border-red-200 bg-white px-3 py-1.5 text-[13px] font-medium text-red-700 hover:bg-red-100"
           >
-            View hold details
+            View details
           </button>
         </div>
       )}
 
-      {/* VIEW 1: OVERVIEW */}
+      {/* OVERVIEW */}
       {activeTab === "overview" && (
         <div className="space-y-6">
           <section aria-label="Clearance and loan summary" className="grid gap-4 lg:grid-cols-12">
-            <div className="rounded-xl border border-slate-800 bg-[#111827] p-6 lg:col-span-6">
+            <div className="rounded-2xl border border-slate-200/80 bg-gradient-to-br from-white via-white to-emerald-50/50 p-6 lg:col-span-6">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="space-y-1.5">
-                  <h2 className="text-base font-semibold text-white">Digital No-Dues Clearance</h2>
+                  <p className="text-[13px] font-medium text-slate-500">Digital No-Dues Status</p>
                   {loadingPersonal || !noDues ? (
-                    <p className="text-sm text-slate-400">Checking live database status...</p>
+                    <p className="text-sm text-slate-500">Checking live status...</p>
                   ) : noDues.evaluation.isEligible ? (
                     <>
-                      <div className="flex items-center gap-2.5 text-emerald-400">
-                        <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+                      <div className="flex items-center gap-2 text-emerald-700">
+                        <span className="relative flex h-2 w-2" aria-hidden="true">
                           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                          <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
                         </span>
-                        <span className="text-lg font-bold">Cleared: eligible for No-Dues</span>
+                        <span className="text-base font-semibold">Cleared for No-Dues</span>
                       </div>
-                      <p className="text-sm text-slate-400">
-                        0 active hardware loans and 0 unresolved damage holds.
-                      </p>
-                      <p className="font-mono text-[13px] font-medium tabular-nums text-cyan-300">
+                      <p className="text-[13px] tabular-nums text-slate-600">
                         Ref: {noDues.certificate?.referenceId}
                       </p>
                     </>
                   ) : (
                     <>
-                      <div className="flex items-center gap-2 text-red-400">
-                        <ShieldAlert className="h-5 w-5" aria-hidden="true" />
-                        <span className="text-lg font-bold">Not cleared yet</span>
+                      <div className="flex items-center gap-2 text-red-700">
+                        <ShieldAlert className="h-4 w-4" aria-hidden="true" />
+                        <span className="text-base font-semibold">Not cleared yet</span>
                       </div>
-                      <p className="text-sm text-red-300">{noDues.evaluation.blockers[0]}</p>
+                      <p className="text-[13px] text-red-700">{noDues.evaluation.blockers[0]}</p>
                     </>
                   )}
                 </div>
@@ -473,14 +460,14 @@ export function StudentPortal({ user }: { user: SessionUser }) {
                 {noDues?.certificate && (
                   <Link
                     href={`/verify/${encodeURIComponent(noDues.certificate.referenceId)}`}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors duration-150 ${
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[13px] font-medium transition-colors duration-150 ${
                       noDues.evaluation.isEligible
-                        ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
-                        : "border border-slate-700 bg-[#090D16] text-slate-200 hover:border-slate-600"
+                        ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                        : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                     }`}
                   >
-                    {noDues.evaluation.isEligible ? "Open certificate" : "Check live status"}
-                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    {noDues.evaluation.isEligible ? "Open certificate" : "Check status"}
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                 )}
               </div>
@@ -490,146 +477,120 @@ export function StudentPortal({ user }: { user: SessionUser }) {
               <button
                 type="button"
                 onClick={() => setActiveTab("requests")}
-                className="cursor-pointer rounded-xl border border-slate-800 bg-[#111827] p-5 text-left transition-[transform,border-color] duration-150 hover:-translate-y-0.5 hover:border-cyan-500/40"
+                className="cursor-pointer rounded-2xl border border-slate-200/80 bg-white p-5 text-left transition-[transform,border-color] duration-150 hover:-translate-y-0.5 hover:border-blue-200"
               >
-                <p className="text-[13px] font-medium text-slate-400">Active loans</p>
-                <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-white">
+                <p className="text-[13px] text-slate-500">Active loans</p>
+                <p className="mt-1.5 text-xl font-semibold tabular-nums text-slate-900">
                   {loadingPersonal ? "0" : activeLoans.length}
                 </p>
-                <p className="mt-1 text-[13px] text-slate-400">Approved or issued</p>
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveTab("requests")}
-                className="cursor-pointer rounded-xl border border-slate-800 bg-[#111827] p-5 text-left transition-[transform,border-color] duration-150 hover:-translate-y-0.5 hover:border-cyan-500/40"
+                className="cursor-pointer rounded-2xl border border-slate-200/80 bg-white p-5 text-left transition-[transform,border-color] duration-150 hover:-translate-y-0.5 hover:border-blue-200"
               >
-                <p className="text-[13px] font-medium text-slate-400">Pending review</p>
-                <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-amber-400">
+                <p className="text-[13px] text-slate-500">Pending review</p>
+                <p className="mt-1.5 text-xl font-semibold tabular-nums text-amber-600">
                   {loadingPersonal ? "0" : pendingRequests.length}
                 </p>
-                <p className="mt-1 text-[13px] text-slate-400">Awaiting lab approval</p>
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveTab("nodues")}
-                className="cursor-pointer rounded-xl border border-slate-800 bg-[#111827] p-5 text-left transition-[transform,border-color] duration-150 hover:-translate-y-0.5 hover:border-cyan-500/40"
+                className="cursor-pointer rounded-2xl border border-slate-200/80 bg-white p-5 text-left transition-[transform,border-color] duration-150 hover:-translate-y-0.5 hover:border-blue-200"
               >
-                <p className="text-[13px] font-medium text-slate-400">Overdue &amp; holds</p>
+                <p className="text-[13px] text-slate-500">Overdue &amp; holds</p>
                 <p
-                  className={`mt-2 font-mono text-2xl font-bold tabular-nums ${
+                  className={`mt-1.5 text-xl font-semibold tabular-nums ${
                     overdueLoans.length + unresolvedHolds.length > 0
-                      ? "text-red-400"
-                      : "text-emerald-400"
+                      ? "text-red-600"
+                      : "text-slate-900"
                   }`}
                 >
                   {loadingPersonal ? "0" : overdueLoans.length + unresolvedHolds.length}
-                </p>
-                <p className="mt-1 text-[13px] text-slate-400">
-                  {overdueLoans.length} overdue, {unresolvedHolds.length} holds
                 </p>
               </button>
             </div>
           </section>
 
-          {/* Guided Feature Shortcuts */}
-          <section className="rounded-xl border border-slate-800 bg-[#111827] p-6">
+          <section className="rounded-2xl border border-slate-200/80 bg-white p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-lg font-semibold text-white">Quick feature shortcuts</h2>
-                <p className="text-sm text-slate-400">
-                  Jump directly to core LabSync workflows across stock forecasting, substitutions,
-                  and No-Dues.
-                </p>
-              </div>
+              <h2 className="text-base font-semibold text-slate-900">Quick workflows</h2>
               <button
                 type="button"
                 onClick={() => jumpToCatalogDemo("")}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950 transition-colors duration-150 hover:bg-cyan-400"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-3.5 py-2 text-[13px] font-medium text-white hover:opacity-95"
               >
-                Browse full catalog
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                Browse catalog
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="mt-5 divide-y divide-slate-800">
-              <div className="flex flex-col justify-between gap-3 py-4 first:pt-0 sm:flex-row sm:items-center">
+            <div className="mt-4 divide-y divide-slate-100">
+              <div className="flex flex-col justify-between gap-3 py-3.5 first:pt-0 sm:flex-row sm:items-center">
                 <div>
-                  <h3 className="text-sm font-semibold text-white">
-                    <span className="mr-2 font-mono text-cyan-400">01</span>
-                    Compatible part substitution (<span className="font-mono">DHT11</span>)
-                  </h3>
-                  <p className="mt-0.5 text-sm text-slate-400">
-                    When DHT11 is out of stock, LabSync recommends compatible DHT22 and BME280
-                    alternatives with voltage notes.
+                  <p className="text-sm font-medium text-slate-900">
+                    Hardware substitution (DHT11)
+                  </p>
+                  <p className="text-[13px] text-slate-500">
+                    View compatible in-stock alternatives when a requested sensor is out.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => jumpToCatalogDemo("DHT11")}
-                  className="shrink-0 cursor-pointer rounded-lg border border-slate-700 bg-[#090D16] px-3.5 py-2 text-sm font-medium text-cyan-300 transition-colors duration-150 hover:border-cyan-500/50 hover:bg-cyan-500/10"
+                  className="shrink-0 cursor-pointer rounded-lg border border-slate-200 px-3 py-1.5 text-[13px] font-medium text-blue-700 hover:bg-blue-50"
                 >
-                  View DHT11
+                  Open DHT11
                 </button>
               </div>
 
-              <div className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">
+              <div className="flex flex-col justify-between gap-3 py-3.5 sm:flex-row sm:items-center">
                 <div>
-                  <h3 className="text-sm font-semibold text-white">
-                    <span className="mr-2 font-mono text-cyan-400">02</span>
-                    Low-stock priority scoring (<span className="font-mono">ESP32</span>)
-                  </h3>
-                  <p className="mt-0.5 text-sm text-slate-400">
-                    Reserve ESP32 boards and see how academic tier and deadline urgency rank
-                    competing requests.
+                  <p className="text-sm font-medium text-slate-900">
+                    Low-stock priority booking (ESP32)
+                  </p>
+                  <p className="text-[13px] text-slate-500">
+                    See how academic deadlines prioritize scarce microcontrollers.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => jumpToCatalogDemo("ESP32")}
-                  className="shrink-0 cursor-pointer rounded-lg border border-slate-700 bg-[#090D16] px-3.5 py-2 text-sm font-medium text-cyan-300 transition-colors duration-150 hover:border-cyan-500/50 hover:bg-cyan-500/10"
+                  className="shrink-0 cursor-pointer rounded-lg border border-slate-200 px-3 py-1.5 text-[13px] font-medium text-blue-700 hover:bg-blue-50"
                 >
-                  View ESP32
+                  Open ESP32
                 </button>
               </div>
 
-              <div className="flex flex-col justify-between gap-3 py-4 last:pb-0 sm:flex-row sm:items-center">
+              <div className="flex flex-col justify-between gap-3 py-3.5 last:pb-0 sm:flex-row sm:items-center">
                 <div>
-                  <h3 className="text-sm font-semibold text-white">
-                    <span className="mr-2 font-mono text-cyan-400">03</span>
-                    Borrowing history &amp; No-Dues rules
-                  </h3>
-                  <p className="mt-0.5 text-sm text-slate-400">
-                    Review active bookings, cancel pending requests, or check your No-Dues
-                    clearance status.
+                  <p className="text-sm font-medium text-slate-900">Requests &amp; No-Dues</p>
+                  <p className="text-[13px] text-slate-500">
+                    Review active bookings, cancel pending requests, or check clearance.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveTab("requests")}
-                  className="shrink-0 cursor-pointer rounded-lg border border-slate-700 bg-[#090D16] px-3.5 py-2 text-sm font-medium text-slate-200 transition-colors duration-150 hover:border-slate-600"
+                  className="shrink-0 cursor-pointer rounded-lg border border-slate-200 px-3 py-1.5 text-[13px] font-medium text-slate-700 hover:bg-slate-50"
                 >
-                  View my requests
+                  View requests
                 </button>
               </div>
             </div>
           </section>
 
-          {/* Recent Activity */}
-          <section className="rounded-xl border border-slate-800 bg-[#111827] p-6">
+          <section className="rounded-2xl border border-slate-200/80 bg-white p-6">
             <div className="flex items-center justify-between gap-4">
-              <div>
-                <h2 className="text-lg font-semibold text-white">Recent activity</h2>
-                <p className="text-sm text-slate-400">
-                  Latest hardware requests and returns on your account.
-                </p>
-              </div>
+              <h2 className="text-base font-semibold text-slate-900">Recent activity</h2>
               {requests.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setActiveTab("requests")}
-                  className="cursor-pointer text-sm font-semibold text-cyan-400 hover:text-cyan-300"
+                  className="cursor-pointer text-[13px] font-medium text-blue-600 hover:text-blue-700"
                 >
                   View all ({requests.length})
                 </button>
@@ -637,26 +598,25 @@ export function StudentPortal({ user }: { user: SessionUser }) {
             </div>
 
             {loadingPersonal ? (
-              <p className="mt-4 text-sm text-slate-400">Loading recent activity...</p>
+              <p className="mt-3 text-sm text-slate-500">Loading recent activity...</p>
             ) : requests.length === 0 ? (
-              <p className="mt-4 text-sm text-slate-400">
-                No borrow requests recorded yet. Open Hardware Catalog to book a component.
+              <p className="mt-3 text-sm text-slate-500">
+                No borrow requests yet. Open Hardware Catalog to book a component.
               </p>
             ) : (
-              <div className="mt-4 divide-y divide-slate-800">
+              <div className="mt-3 divide-y divide-slate-100">
                 {requests.slice(0, 3).map((req) => (
                   <div
                     key={req.id}
-                    className="flex flex-wrap items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0"
+                    className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
                   >
                     <div>
-                      <p className="text-sm font-semibold text-white">
+                      <p className="text-sm font-medium text-slate-900">
                         {req.quantity}x {req.component.name}
                       </p>
-                      <p className="font-mono text-[13px] tabular-nums text-slate-400">
+                      <p className="text-[13px] tabular-nums text-slate-500">
                         {req.neededFrom.slice(0, 10)} to {req.returnDate.slice(0, 10)} ·{" "}
-                        {PURPOSE_LABELS[req.purposeCategory] ?? req.purposeCategory} (Score{" "}
-                        {req.priorityScore}/100)
+                        {PURPOSE_LABELS[req.purposeCategory] ?? req.purposeCategory}
                       </p>
                     </div>
                     <StatusBadge status={req.status} isOverdue={req.isOverdue} />
@@ -668,23 +628,17 @@ export function StudentPortal({ user }: { user: SessionUser }) {
         </div>
       )}
 
-      {/* VIEW 2: HARDWARE CATALOG */}
+      {/* HARDWARE CATALOG */}
       {activeTab === "catalog" && (
-        <div className="space-y-6">
+        <div className="space-y-5">
           <section
             aria-label="Catalog filters and reservation window"
-            className="space-y-4 rounded-xl border border-slate-800 bg-[#111827] p-5"
+            className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-5"
           >
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-base font-semibold text-white">
-                  Filter hardware &amp; choose your borrowing dates
-                </h2>
-                <p className="text-sm text-slate-400">
-                  Projected free units and compatible alternatives update live for the date window
-                  below.
-                </p>
-              </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm text-slate-600">
+                Select dates and quantity to see live availability and compatible alternatives.
+              </p>
               {(search || category !== "ALL" || interfaceType !== "ALL") && (
                 <button
                   type="button"
@@ -693,7 +647,7 @@ export function StudentPortal({ user }: { user: SessionUser }) {
                     setCategory("ALL");
                     setInterfaceType("ALL");
                   }}
-                  className="cursor-pointer rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 text-[13px] font-medium text-cyan-300 hover:bg-cyan-500/20"
+                  className="cursor-pointer text-[13px] font-medium text-blue-600 hover:text-blue-700"
                 >
                   Clear filters
                 </button>
@@ -704,13 +658,13 @@ export function StudentPortal({ user }: { user: SessionUser }) {
               <div className="sm:col-span-2 lg:col-span-6">
                 <label
                   htmlFor="catalog-search"
-                  className="mb-1.5 block text-[13px] font-medium text-slate-300"
+                  className="mb-1 block text-[13px] font-medium text-slate-600"
                 >
-                  Search component
+                  Search
                 </label>
                 <div className="relative">
                   <Search
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
                     aria-hidden="true"
                   />
                   <input
@@ -718,8 +672,8 @@ export function StudentPortal({ user }: { user: SessionUser }) {
                     type="search"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Name, SKU, voltage, protocol..."
-                    className="w-full rounded-lg border border-slate-700 bg-[#090D16] py-2 pl-9 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                    placeholder="Component, category, or protocol..."
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none"
                   />
                 </div>
               </div>
@@ -727,7 +681,7 @@ export function StudentPortal({ user }: { user: SessionUser }) {
               <div className="lg:col-span-3">
                 <label
                   htmlFor="catalog-category"
-                  className="mb-1.5 block text-[13px] font-medium text-slate-300"
+                  className="mb-1 block text-[13px] font-medium text-slate-600"
                 >
                   Category
                 </label>
@@ -735,9 +689,9 @@ export function StudentPortal({ user }: { user: SessionUser }) {
                   id="catalog-category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-[#090D16] px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50/60 px-2.5 py-2 text-sm text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none"
                 >
-                  <option value="ALL">All categories</option>
+                  <option value="ALL">All</option>
                   {COMPONENT_CATEGORIES.map((c) => (
                     <option key={c} value={c}>
                       {c}
@@ -749,7 +703,7 @@ export function StudentPortal({ user }: { user: SessionUser }) {
               <div className="lg:col-span-3">
                 <label
                   htmlFor="catalog-interface"
-                  className="mb-1.5 block text-[13px] font-medium text-slate-300"
+                  className="mb-1 block text-[13px] font-medium text-slate-600"
                 >
                   Interface
                 </label>
@@ -757,9 +711,9 @@ export function StudentPortal({ user }: { user: SessionUser }) {
                   id="catalog-interface"
                   value={interfaceType}
                   onChange={(e) => setInterfaceType(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-[#090D16] px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50/60 px-2.5 py-2 text-sm text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none"
                 >
-                  <option value="ALL">All interfaces</option>
+                  <option value="ALL">All</option>
                   {INTERFACE_TYPES.map((iface) => (
                     <option key={iface} value={iface}>
                       {iface}
@@ -771,7 +725,7 @@ export function StudentPortal({ user }: { user: SessionUser }) {
               <div className="lg:col-span-5">
                 <label
                   htmlFor="neededFrom"
-                  className="mb-1.5 block text-[13px] font-medium text-slate-300"
+                  className="mb-1 block text-[13px] font-medium text-slate-600"
                 >
                   Needed from
                 </label>
@@ -781,14 +735,14 @@ export function StudentPortal({ user }: { user: SessionUser }) {
                   value={neededFrom}
                   min={getIsoDateOffset(0)}
                   onChange={(e) => setNeededFrom(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-[#090D16] px-3 py-2 font-mono text-sm tabular-nums text-white focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2 text-sm tabular-nums text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none"
                 />
               </div>
 
               <div className="lg:col-span-5">
                 <label
                   htmlFor="returnDate"
-                  className="mb-1.5 block text-[13px] font-medium text-slate-300"
+                  className="mb-1 block text-[13px] font-medium text-slate-600"
                 >
                   Return by
                 </label>
@@ -798,14 +752,14 @@ export function StudentPortal({ user }: { user: SessionUser }) {
                   value={returnDate}
                   min={neededFrom}
                   onChange={(e) => setReturnDate(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-[#090D16] px-3 py-2 font-mono text-sm tabular-nums text-white focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2 text-sm tabular-nums text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none"
                 />
               </div>
 
               <div className="lg:col-span-2">
                 <label
                   htmlFor="qtyFilter"
-                  className="mb-1.5 block text-[13px] font-medium text-slate-300"
+                  className="mb-1 block text-[13px] font-medium text-slate-600"
                 >
                   Qty
                 </label>
@@ -818,7 +772,7 @@ export function StudentPortal({ user }: { user: SessionUser }) {
                   onChange={(e) =>
                     setQtyFilter(Math.max(1, Math.min(20, Number(e.target.value) || 1)))
                   }
-                  className="w-full rounded-lg border border-slate-700 bg-[#090D16] px-3 py-2 text-center font-mono text-sm tabular-nums text-white focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50/60 px-2.5 py-2 text-center text-sm tabular-nums text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none"
                 />
               </div>
             </div>
@@ -829,13 +783,13 @@ export function StudentPortal({ user }: { user: SessionUser }) {
               {[1, 2, 3, 4].map((n) => (
                 <div
                   key={n}
-                  className="h-56 animate-pulse rounded-xl border border-slate-800 bg-[#111827] p-6"
+                  className="h-48 animate-pulse rounded-2xl border border-slate-200 bg-white p-6"
                 />
               ))}
             </div>
           ) : catalog.length === 0 ? (
-            <div className="rounded-xl border border-slate-800 bg-[#111827] p-10 text-center text-sm text-slate-400">
-              No lab components match your search filters.
+            <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
+              No lab components match your filters.
             </div>
           ) : (
             <div className="grid gap-5 md:grid-cols-2">
@@ -849,81 +803,56 @@ export function StudentPortal({ user }: { user: SessionUser }) {
                 return (
                   <article
                     key={item.id}
-                    className="flex flex-col justify-between rounded-xl border border-slate-800 bg-[#111827] p-6 transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-1 hover:border-cyan-500/40"
+                    className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 transition-[transform,border-color] duration-150 hover:-translate-y-0.5 hover:border-blue-200"
                   >
-                    <div className="space-y-4">
+                    <div className="space-y-3.5">
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <p className="font-mono text-[13px] font-medium tabular-nums text-cyan-400">
-                            {item.sku} · <span className="font-sans text-slate-400">{item.category}</span>
+                          <h3 className="text-[15px] font-semibold text-slate-900">{item.name}</h3>
+                          <p className="mt-0.5 text-[13px] text-slate-500">
+                            {item.category} · {item.voltageRange} · {item.interfaceType}
                           </p>
-                          <h3 className="mt-1 text-base font-semibold text-white">{item.name}</h3>
                         </div>
 
                         {avail.canFulfill ? (
                           <span
-                            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[13px] font-semibold tabular-nums ${
+                            className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[13px] font-medium tabular-nums ${
                               isLow
-                                ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
-                                : "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                                ? "border-amber-200 bg-amber-50 text-amber-800"
+                                : "border-emerald-200 bg-emerald-50 text-emerald-700"
                             }`}
                           >
-                            {!isLow && (
-                              <span className="relative flex h-2 w-2" aria-hidden="true">
-                                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-                              </span>
-                            )}
                             {avail.minAvailableInWindow} free
                           </span>
                         ) : (
-                          <span className="shrink-0 rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1 font-mono text-[13px] font-semibold tabular-nums text-red-300">
-                            {avail.minAvailableInWindow} / {qtyFilter} needed
+                          <span className="shrink-0 rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-[13px] font-medium tabular-nums text-red-700">
+                            {avail.minAvailableInWindow} of {qtyFilter} free
                           </span>
                         )}
                       </div>
 
-                      <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[13px] text-slate-300">
-                        <span>{item.voltageRange}</span>
-                        <span className="text-slate-600">·</span>
-                        <span>{item.interfaceType}</span>
-                        <span className="text-slate-600">·</span>
-                        <span className="inline-flex items-center gap-1 font-sans text-slate-400">
-                          <MapPin className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-                          {item.location}
-                        </span>
-                      </p>
-
                       <ForecastStrip points={item.forecast14d} usableStock={item.usableStock} />
 
                       {avail.overdueBlockingQty > 0 && (
-                        <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-[13px] text-red-300">
-                          {avail.overdueBlockingQty} unit(s) overdue in the field and held until
-                          physically returned.
+                        <p className="text-[13px] text-red-700">
+                          {avail.overdueBlockingQty} overdue unit(s) held until returned.
                         </p>
                       )}
 
                       {!avail.canFulfill && avail.nextAvailableDate && (
-                        <p className="text-[13px] font-medium text-amber-300">
-                          Next projected availability:{" "}
-                          <span className="font-mono tabular-nums">{avail.nextAvailableDate}</span>
-                        </p>
-                      )}
-
-                      {item.compatibilityNotes && (
-                        <p className="text-[13px] leading-relaxed text-slate-400">
-                          {item.compatibilityNotes}
+                        <p className="text-[13px] text-amber-700">
+                          Next free: <span className="tabular-nums">{avail.nextAvailableDate}</span>
                         </p>
                       )}
                     </div>
 
-                    <div className="mt-5 border-t border-slate-800 pt-4">
+                    <div className="mt-4 pt-3 border-t border-slate-100">
                       {avail.canFulfill ? (
                         <button
                           type="button"
                           onClick={() => openReserveModal(item)}
                           disabled={unresolvedHolds.length > 0}
-                          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-cyan-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition-colors duration-150 hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-50"
+                          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 text-sm font-medium text-white transition-opacity duration-150 hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           <Calendar className="h-4 w-4" aria-hidden="true" />
                           Reserve for window
@@ -932,12 +861,12 @@ export function StudentPortal({ user }: { user: SessionUser }) {
                         <button
                           type="button"
                           onClick={() => openReserveModal(item)}
-                          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-sm font-semibold text-amber-300 transition-colors duration-150 hover:bg-amber-500/20"
+                          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-2 text-sm font-medium text-amber-900 transition-colors duration-150 hover:bg-amber-100"
                         >
                           <GitCompareArrows className="h-4 w-4" aria-hidden="true" />
                           {item.substitutions.length > 0
                             ? `View ${item.substitutions.length} compatible substitute(s)`
-                            : "Check availability & alternatives"}
+                            : "Check alternatives"}
                         </button>
                       )}
                     </div>
@@ -949,212 +878,170 @@ export function StudentPortal({ user }: { user: SessionUser }) {
         </div>
       )}
 
-      {/* VIEW 3: MY LOANS & REQUESTS */}
+      {/* MY LOANS & REQUESTS */}
       {activeTab === "requests" && (
-        <div className="space-y-4">
-          <div className="rounded-xl border border-slate-800 bg-[#111827] px-5 py-4">
-            <h2 className="text-base font-semibold text-white">Borrowing lifecycle</h2>
-            <p className="mt-1 text-sm text-slate-400">
-              Requests move from Pending review to Approved for pickup, then Issued upon lab desk
-              handover, and finally Returned good or Returned damaged after inspection.
-            </p>
-          </div>
-
-          <section
-            aria-label="My Requests and Loans"
-            className="rounded-xl border border-slate-800 bg-[#111827]"
-          >
-            {loadingPersonal ? (
-              <div className="p-6 text-sm text-slate-400">Loading your borrowing history...</div>
-            ) : requests.length === 0 ? (
-              <div className="space-y-3 p-10 text-center">
-                <p className="text-sm text-slate-400">
-                  You have no borrow requests yet. Browse the catalog to reserve hardware.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("catalog")}
-                  className="cursor-pointer rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-400"
-                >
-                  Open Hardware Catalog
-                </button>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-slate-800 bg-[#090D16] text-[13px] text-slate-400">
-                    <tr>
-                      <th className="px-5 py-3.5 font-semibold">Component</th>
-                      <th className="px-4 py-3.5 font-semibold">Qty</th>
-                      <th className="px-4 py-3.5 font-semibold">Date window</th>
-                      <th className="px-4 py-3.5 font-semibold">Purpose &amp; priority</th>
-                      <th className="px-4 py-3.5 font-semibold">Status</th>
-                      <th className="px-5 py-3.5 text-right font-semibold">Action</th>
+        <section
+          aria-label="My Requests and Loans"
+          className="rounded-2xl border border-slate-200/80 bg-white"
+        >
+          {loadingPersonal ? (
+            <div className="p-6 text-sm text-slate-500">Loading your borrowing history...</div>
+          ) : requests.length === 0 ? (
+            <div className="space-y-3 p-10 text-center">
+              <p className="text-sm text-slate-600">
+                You have no borrow requests yet. Browse the catalog to reserve hardware.
+              </p>
+              <button
+                type="button"
+                onClick={() => setActiveTab("catalog")}
+                className="cursor-pointer rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+              >
+                Open Hardware Catalog
+              </button>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-slate-200 bg-slate-50/70 text-[13px] text-slate-500">
+                  <tr>
+                    <th className="px-5 py-3 font-medium">Component</th>
+                    <th className="px-4 py-3 font-medium">Qty</th>
+                    <th className="px-4 py-3 font-medium">Window</th>
+                    <th className="px-4 py-3 font-medium">Purpose</th>
+                    <th className="px-4 py-3 font-medium">Status</th>
+                    <th className="px-5 py-3 text-right font-medium">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {requests.map((req) => (
+                    <tr key={req.id} className="hover:bg-slate-50/60">
+                      <td className="px-5 py-3.5">
+                        <p className="font-medium text-slate-900">{req.component.name}</p>
+                        <p className="text-[13px] text-slate-500">{req.component.location}</p>
+                      </td>
+                      <td className="px-4 py-3.5 font-medium tabular-nums text-slate-900">
+                        {req.quantity}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3.5 text-[13px] tabular-nums text-slate-600">
+                        <div>{req.neededFrom.slice(0, 10)}</div>
+                        <div className="text-slate-400">to {req.returnDate.slice(0, 10)}</div>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <p className="text-[13px] font-medium text-slate-800">
+                          {PURPOSE_LABELS[req.purposeCategory] ?? req.purposeCategory}
+                        </p>
+                        <p className="mt-0.5 max-w-xs truncate text-[13px] text-slate-500">
+                          {req.purposeDetail}
+                        </p>
+                        {req.adminNote && (
+                          <p className="mt-1 text-[13px] text-slate-600">Note: {req.adminNote}</p>
+                        )}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <StatusBadge status={req.status} isOverdue={req.isOverdue} />
+                      </td>
+                      <td className="px-5 py-3.5 text-right">
+                        {req.status === "PENDING" ? (
+                          <button
+                            type="button"
+                            onClick={() => handleCancelRequest(req.id)}
+                            disabled={cancellingId === req.id}
+                            className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+                          >
+                            {cancellingId === req.id ? "Cancelling..." : "Cancel"}
+                          </button>
+                        ) : (
+                          <span className="text-[13px] text-slate-400">None</span>
+                        )}
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-800">
-                    {requests.map((req) => (
-                      <tr key={req.id} className="hover:bg-slate-800/30">
-                        <td className="px-5 py-4">
-                          <p className="font-semibold text-white">{req.component.name}</p>
-                          <p className="font-mono text-[13px] tabular-nums text-slate-400">
-                            {req.component.sku} · {req.component.location}
-                          </p>
-                        </td>
-                        <td className="px-4 py-4 font-mono font-semibold tabular-nums text-white">
-                          {req.quantity}
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-4 font-mono text-[13px] tabular-nums text-slate-300">
-                          <div>{req.neededFrom.slice(0, 10)}</div>
-                          <div className="text-slate-400">to {req.returnDate.slice(0, 10)}</div>
-                        </td>
-                        <td className="px-4 py-4">
-                          <p className="text-[13px] font-semibold text-white">
-                            {PURPOSE_LABELS[req.purposeCategory] ?? req.purposeCategory} ·{" "}
-                            <span className="font-mono text-cyan-300 tabular-nums">
-                              {req.priorityScore}/100
-                            </span>
-                          </p>
-                          <p className="mt-0.5 max-w-xs truncate text-[13px] text-slate-400">
-                            {req.purposeDetail}
-                          </p>
-                          {req.adminNote && (
-                            <p className="mt-1 text-[13px] text-slate-300">
-                              <span className="font-semibold text-slate-200">Lab note:</span>{" "}
-                              {req.adminNote}
-                            </p>
-                          )}
-                        </td>
-                        <td className="px-4 py-4">
-                          <StatusBadge status={req.status} isOverdue={req.isOverdue} />
-                        </td>
-                        <td className="px-5 py-4 text-right">
-                          {req.status === "PENDING" ? (
-                            <button
-                              type="button"
-                              onClick={() => handleCancelRequest(req.id)}
-                              disabled={cancellingId === req.id}
-                              className="cursor-pointer rounded-lg border border-slate-700 bg-[#090D16] px-3 py-1.5 text-[13px] font-medium text-slate-300 hover:border-slate-500 hover:text-white disabled:opacity-50"
-                            >
-                              {cancellingId === req.id ? "Cancelling..." : "Cancel"}
-                            </button>
-                          ) : (
-                            <span className="text-[13px] text-slate-500">None</span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
-        </div>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
       )}
 
-      {/* VIEW 4: NO-DUES & HOLDS */}
+      {/* NO-DUES & HOLDS */}
       {activeTab === "nodues" && (
-        <div className="space-y-6">
-          <section className="space-y-5 rounded-xl border border-slate-800 bg-[#111827] p-6">
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800 pb-5">
-              <div className="space-y-1.5">
-                <h2 className="text-lg font-semibold text-white">Automated No-Dues Eligibility</h2>
-                <p className="max-w-[65ch] text-sm text-slate-400">
-                  LabSync issues a live Reference ID only when your account has 0 active hardware
-                  loans (approved or issued) and 0 unresolved damage flags.
+        <div className="space-y-5">
+          <section className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-6">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4">
+              <div>
+                <h2 className="text-base font-semibold text-slate-900">No-Dues Eligibility</h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  Cleared automatically when active loans and unresolved damage holds are both zero.
                 </p>
               </div>
 
               {noDues?.certificate && (
                 <Link
                   href={`/verify/${encodeURIComponent(noDues.certificate.referenceId)}`}
-                  className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 transition-colors duration-150 hover:bg-emerald-400"
+                  className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 text-sm font-medium text-white hover:opacity-95"
                 >
-                  Open verification record
+                  Open certificate
                   <ExternalLink className="h-4 w-4" aria-hidden="true" />
                 </Link>
               )}
             </div>
 
             {loadingPersonal || !noDues ? (
-              <p className="text-sm text-slate-400">Evaluating clearance record...</p>
+              <p className="text-sm text-slate-500">Evaluating clearance record...</p>
             ) : (
-              <div className="space-y-4">
-                <div
-                  className={`flex items-start gap-3 rounded-xl border p-4 ${
-                    noDues.evaluation.isEligible
-                      ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
-                      : "border-red-500/30 bg-red-500/10 text-red-200"
-                  }`}
-                >
-                  {noDues.evaluation.isEligible ? (
-                    <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" aria-hidden="true" />
-                  ) : (
-                    <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-red-400" aria-hidden="true" />
-                  )}
-                  <div className="space-y-1">
-                    <p className="text-base font-semibold text-white">
-                      {noDues.evaluation.isEligible
-                        ? "Cleared: no hardware dues on record"
-                        : "Hold active: clearance blocked"}
+              <div
+                className={`flex items-start gap-3 rounded-xl border p-4 ${
+                  noDues.evaluation.isEligible
+                    ? "border-emerald-200 bg-emerald-50/70 text-emerald-900"
+                    : "border-red-200 bg-red-50/70 text-red-900"
+                }`}
+              >
+                {noDues.evaluation.isEligible ? (
+                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />
+                ) : (
+                  <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-red-600" aria-hidden="true" />
+                )}
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold">
+                    {noDues.evaluation.isEligible
+                      ? "Cleared: no hardware dues on record"
+                      : "Hold active: clearance blocked"}
+                  </p>
+                  {noDues.certificate && (
+                    <p className="text-[13px] tabular-nums">
+                      Reference ID: <span className="font-medium">{noDues.certificate.referenceId}</span>
                     </p>
-                    {noDues.certificate && (
-                      <p className="font-mono text-sm tabular-nums text-cyan-300">
-                        Reference ID: <span className="font-semibold">{noDues.certificate.referenceId}</span>
-                      </p>
-                    )}
-                    {!noDues.evaluation.isEligible && noDues.evaluation.blockers.length > 0 && (
-                      <ul className="mt-2 list-disc space-y-1 pl-4 text-sm">
-                        {noDues.evaluation.blockers.map((b) => (
-                          <li key={b}>{b}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                </div>
-
-                {noDues.evaluation.advisories.length > 0 && (
-                  <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200">
-                    <p className="font-semibold text-amber-300">Advisory notes</p>
-                    <ul className="mt-1 list-disc space-y-1 pl-4">
-                      {noDues.evaluation.advisories.map((adv) => (
-                        <li key={adv}>{adv}</li>
+                  )}
+                  {!noDues.evaluation.isEligible && noDues.evaluation.blockers.length > 0 && (
+                    <ul className="mt-2 list-disc space-y-1 pl-4 text-sm">
+                      {noDues.evaluation.blockers.map((b) => (
+                        <li key={b}>{b}</li>
                       ))}
                     </ul>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
             )}
           </section>
 
-          <section className="rounded-xl border border-slate-800 bg-[#111827] p-6">
-            <h2 className="text-lg font-semibold text-white">Damage &amp; missing item holds</h2>
-            <p className="mt-1 text-sm text-slate-400">
-              Any hardware returned damaged or missing creates a hold until the Lab Admin logs a
-              replacement or fine settlement.
-            </p>
-
+          <section className="rounded-2xl border border-slate-200/80 bg-white p-6">
+            <h2 className="text-base font-semibold text-slate-900">Equipment holds</h2>
             {holds.length === 0 ? (
-              <p className="mt-4 text-sm text-slate-400">
-                No damage or missing equipment flags on your account.
-              </p>
+              <p className="mt-3 text-sm text-slate-500">No damage or missing equipment flags.</p>
             ) : (
-              <div className="mt-4 divide-y divide-slate-800">
+              <div className="mt-4 divide-y divide-slate-100">
                 {holds.map((hold) => (
-                  <div key={hold.id} className="space-y-1.5 py-4 first:pt-0 last:pb-0">
+                  <div key={hold.id} className="space-y-1 py-3.5 first:pt-0 last:pb-0">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-sm font-semibold text-white">
-                        {hold.component.name} (<span className="font-mono text-cyan-400">{hold.component.sku}</span>)
-                      </p>
+                      <p className="text-sm font-medium text-slate-900">{hold.component.name}</p>
                       <StatusBadge status={hold.status} />
                     </div>
-                    <p className="font-mono text-[13px] text-slate-400">
-                      Severity: {hold.severity.replaceAll("_", " ")} · Affected qty:{" "}
-                      <span className="tabular-nums text-slate-200">{hold.quantityDamaged}</span>
+                    <p className="text-[13px] text-slate-500">
+                      {hold.severity.replaceAll("_", " ")} · Qty {hold.quantityDamaged}
                     </p>
-                    <p className="text-sm text-slate-300">{hold.notes}</p>
+                    <p className="text-sm text-slate-700">{hold.notes}</p>
                     {hold.resolutionNote && (
-                      <p className="text-[13px] font-medium text-emerald-400">
+                      <p className="text-[13px] font-medium text-emerald-700">
                         Resolution: {hold.resolutionNote}
                       </p>
                     )}
@@ -1166,96 +1053,101 @@ export function StudentPortal({ user }: { user: SessionUser }) {
         </div>
       )}
 
-      {/* Reserve / Substitution Modal */}
+      {/* Reserve / Substitution Modal (secondary details live here cleanly!) */}
       {selectedItem && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-2xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="reserve-modal-title"
         >
-          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-xl border border-slate-700 bg-[#111827] p-6 text-slate-100">
-            <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-4">
+          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
-                <p className="font-mono text-[13px] font-medium tabular-nums text-cyan-400">
-                  {selectedItem.sku} · {selectedItem.voltageRange} · {selectedItem.interfaceType}
-                </p>
-                <h2 id="reserve-modal-title" className="mt-0.5 text-lg font-bold text-white">
+                <h2 id="reserve-modal-title" className="text-lg font-semibold text-slate-900">
                   {selectedItem.name}
                 </h2>
+                <p className="mt-0.5 text-[13px] tabular-nums text-slate-500">
+                  {selectedItem.sku} · {selectedItem.voltageRange} · {selectedItem.interfaceType} ·{" "}
+                  {selectedItem.location}
+                </p>
+                {selectedItem.compatibilityNotes && (
+                  <p className="mt-1.5 text-[13px] text-slate-600">
+                    {selectedItem.compatibilityNotes}
+                  </p>
+                )}
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedItem(null)}
                 aria-label="Close reservation modal"
-                className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+                className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
             {(!selectedItem.windowAvailability.canFulfill || conflictSubs.length > 0) && (
-              <div className="mt-4 space-y-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
-                <div className="flex items-start gap-2.5 text-amber-200">
-                  <GitCompareArrows className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" aria-hidden="true" />
+              <div className="mt-4 space-y-3 rounded-xl border border-amber-200 bg-amber-50/70 p-4">
+                <div className="flex items-start gap-2.5 text-amber-900">
+                  <GitCompareArrows className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                   <div>
-                    <h3 className="text-sm font-bold text-amber-300">
-                      Insufficient stock: compatible alternatives ranked below
+                    <h3 className="text-sm font-semibold">
+                      Compatible in-stock alternatives
                     </h3>
-                    <p className="mt-0.5 text-[13px] text-amber-200/90">
+                    <p className="mt-0.5 text-[13px] text-amber-800">
                       {modalError ||
                         `Only ${selectedItem.windowAvailability.minAvailableInWindow} unit(s) free in this window.${
                           selectedItem.windowAvailability.nextAvailableDate
-                            ? ` Next projected availability: ${selectedItem.windowAvailability.nextAvailableDate}.`
-                            : " Currently blocked by overdue field units."
+                            ? ` Next available: ${selectedItem.windowAvailability.nextAvailableDate}.`
+                            : " Blocked by overdue units."
                         }`}
                     </p>
                   </div>
                 </div>
 
                 {conflictSubs.length === 0 ? (
-                  <p className="rounded-lg bg-[#090D16] px-3 py-2 text-[13px] text-slate-300">
-                    No compatible in-stock alternatives found in the {selectedItem.category}{" "}
-                    category for this window. Try adjusting your dates or quantity.
+                  <p className="rounded-lg bg-white px-3 py-2 text-[13px] text-slate-600">
+                    No compatible in-stock alternatives found for this date window.
                   </p>
                 ) : (
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     {conflictSubs.map((sub) => (
                       <div
                         key={sub.component.id}
-                        className="rounded-lg border border-slate-700 bg-[#090D16] p-4"
+                        className="rounded-xl border border-amber-200 bg-white p-3.5"
                       >
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div>
-                            <p className="text-sm font-semibold text-white">
+                            <p className="text-sm font-semibold text-slate-900">
                               {sub.component.name}{" "}
-                              <span className="ml-1 font-mono text-[13px] font-semibold tabular-nums text-emerald-400">
+                              <span className="ml-1 text-[13px] font-medium text-emerald-700">
                                 ({sub.matchScore}% match)
                               </span>
                             </p>
-                            <p className="mt-0.5 font-mono text-[13px] tabular-nums text-slate-400">
-                              {sub.component.sku} · {sub.component.voltageRange} ·{" "}
-                              {sub.component.interfaceType} · {sub.availableInWindow} free
+                            <p className="mt-0.5 text-[13px] text-slate-500">
+                              {sub.component.voltageRange} · {sub.component.interfaceType} ·{" "}
+                              {sub.availableInWindow} free
                             </p>
                           </div>
                           <button
                             type="button"
                             onClick={() => switchToSubstitute(sub)}
-                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-[13px] font-semibold text-slate-950 hover:bg-emerald-400"
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-[13px] font-medium text-white hover:bg-emerald-700"
                           >
                             Use alternative
                             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
                         </div>
 
-                        <ul className="mt-2.5 space-y-1">
+                        <ul className="mt-2 space-y-1">
                           {sub.matchReasons.map((reason) => (
                             <li
                               key={reason}
-                              className="flex items-center gap-1.5 text-[13px] text-slate-300"
+                              className="flex items-center gap-1.5 text-[13px] text-slate-600"
                             >
                               <CheckCircle2
-                                className="h-3.5 w-3.5 shrink-0 text-emerald-400"
+                                className="h-3.5 w-3.5 shrink-0 text-emerald-600"
                                 aria-hidden="true"
                               />
                               <span>{reason}</span>
@@ -1263,8 +1155,7 @@ export function StudentPortal({ user }: { user: SessionUser }) {
                           ))}
                         </ul>
 
-                        <p className="mt-2.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[13px] text-amber-200">
-                          <span className="font-semibold text-amber-300">Compatibility note:</span>{" "}
+                        <p className="mt-2 rounded-md bg-amber-50 px-3 py-1.5 text-[13px] text-amber-900">
                           {sub.compatibilityNotes}
                         </p>
                       </div>
@@ -1277,7 +1168,7 @@ export function StudentPortal({ user }: { user: SessionUser }) {
             {modalError && selectedItem.windowAvailability.canFulfill && (
               <div
                 role="alert"
-                className="mt-4 rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-300"
+                className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800"
               >
                 {modalError}
               </div>
@@ -1288,7 +1179,7 @@ export function StudentPortal({ user }: { user: SessionUser }) {
                 <div>
                   <label
                     htmlFor="modalQty"
-                    className="mb-1.5 block text-[13px] font-medium text-slate-300"
+                    className="mb-1 block text-[13px] font-medium text-slate-600"
                   >
                     Quantity
                   </label>
@@ -1300,13 +1191,13 @@ export function StudentPortal({ user }: { user: SessionUser }) {
                     required
                     value={modalQty}
                     onChange={(e) => setModalQty(Math.max(1, Number(e.target.value) || 1))}
-                    className="w-full rounded-lg border border-slate-700 bg-[#090D16] px-3 py-2 font-mono text-sm tabular-nums text-white focus:border-cyan-500 focus:outline-none"
+                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm tabular-nums text-slate-900 focus:border-blue-500 focus:outline-none"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="modalFrom"
-                    className="mb-1.5 block text-[13px] font-medium text-slate-300"
+                    className="mb-1 block text-[13px] font-medium text-slate-600"
                   >
                     Needed from
                   </label>
@@ -1317,13 +1208,13 @@ export function StudentPortal({ user }: { user: SessionUser }) {
                     min={getIsoDateOffset(0)}
                     value={modalFrom}
                     onChange={(e) => setModalFrom(e.target.value)}
-                    className="w-full rounded-lg border border-slate-700 bg-[#090D16] px-3 py-2 font-mono text-sm tabular-nums text-white focus:border-cyan-500 focus:outline-none"
+                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm tabular-nums text-slate-900 focus:border-blue-500 focus:outline-none"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="modalTo"
-                    className="mb-1.5 block text-[13px] font-medium text-slate-300"
+                    className="mb-1 block text-[13px] font-medium text-slate-600"
                   >
                     Return by
                   </label>
@@ -1334,7 +1225,7 @@ export function StudentPortal({ user }: { user: SessionUser }) {
                     min={modalFrom}
                     value={modalTo}
                     onChange={(e) => setModalTo(e.target.value)}
-                    className="w-full rounded-lg border border-slate-700 bg-[#090D16] px-3 py-2 font-mono text-sm tabular-nums text-white focus:border-cyan-500 focus:outline-none"
+                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm tabular-nums text-slate-900 focus:border-blue-500 focus:outline-none"
                   />
                 </div>
               </div>
@@ -1342,9 +1233,9 @@ export function StudentPortal({ user }: { user: SessionUser }) {
               <div>
                 <label
                   htmlFor="purposeCategory"
-                  className="mb-1.5 block text-[13px] font-medium text-slate-300"
+                  className="mb-1 block text-[13px] font-medium text-slate-600"
                 >
-                  Academic or project purpose tier
+                  Purpose tier
                 </label>
                 <select
                   id="purposeCategory"
@@ -1352,7 +1243,7 @@ export function StudentPortal({ user }: { user: SessionUser }) {
                   onChange={(e) =>
                     setPurposeCategory(e.target.value as (typeof PURPOSE_CATEGORIES)[number])
                   }
-                  className="w-full rounded-lg border border-slate-700 bg-[#090D16] px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
                 >
                   {PURPOSE_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -1365,9 +1256,9 @@ export function StudentPortal({ user }: { user: SessionUser }) {
               <div>
                 <label
                   htmlFor="purposeDetail"
-                  className="mb-1.5 block text-[13px] font-medium text-slate-300"
+                  className="mb-1 block text-[13px] font-medium text-slate-600"
                 >
-                  Project or lab course description
+                  Project description
                 </label>
                 <textarea
                   id="purposeDetail"
@@ -1377,25 +1268,25 @@ export function StudentPortal({ user }: { user: SessionUser }) {
                   rows={2}
                   value={purposeDetail}
                   onChange={(e) => setPurposeDetail(e.target.value)}
-                  placeholder="Final Year IoT telemetry node for cold-chain monitoring"
-                  className="w-full rounded-lg border border-slate-700 bg-[#090D16] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none"
+                  placeholder="Describe your lab project or course requirement..."
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 border-t border-slate-800 pt-4">
+              <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-4">
                 <button
                   type="button"
                   onClick={() => setSelectedItem(null)}
-                  className="cursor-pointer rounded-lg border border-slate-700 bg-[#090D16] px-4 py-2 text-sm font-medium text-slate-300 hover:text-white"
+                  className="cursor-pointer rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="cursor-pointer rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-400 disabled:opacity-60"
+                  className="cursor-pointer rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 text-sm font-medium text-white hover:opacity-95 disabled:opacity-60"
                 >
-                  {submitting ? "Reserving..." : "Submit hardware request"}
+                  {submitting ? "Reserving..." : "Submit request"}
                 </button>
               </div>
             </form>

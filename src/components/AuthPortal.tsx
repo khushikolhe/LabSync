@@ -9,120 +9,95 @@ import {
   ArrowRight,
   UserCheck,
   Wrench,
-  CalendarClock,
-  GitCompareArrows,
-  AlertTriangle,
-  CheckCircle2,
   PackageX,
+  CalendarClock,
   Clock,
-  Terminal,
+  CheckCircle2,
 } from "lucide-react";
+import { LabFlowVisual } from "./LabFlowVisual";
 
-type RackPreviewId = "esp32" | "dht11" | "fluke";
-
-const RACK_ITEMS: {
-  id: RackPreviewId;
-  sku: string;
-  name: string;
-  voltage: string;
-  iface: string;
-  statusLabel: string;
-  statusTone: "emerald" | "amber" | "red";
-  summary: string;
-  detailTitle: string;
-  detailLines: string[];
-  forecast: number[];
-}[] = [
+const PROBLEMS = [
   {
-    id: "esp32",
-    sku: "MCU-ESP32-W32",
-    name: "ESP32-WROOM-32 DevKit",
-    voltage: "3.3V",
-    iface: "GPIO/WiFi/BLE",
-    statusLabel: "12 Available",
-    statusTone: "emerald",
-    summary: "Rack A1 · Bin 03 · Ready for date-window booking",
-    detailTitle: "Priority Contention Guard (<20% Stock)",
-    detailLines: [
-      "Final Year Project (+50) & Lab Exam (+45) automatically rank above Hobby Club (+10) when stock tightens.",
-      "Atomic prisma.$transaction locks prevent overlapping exam-week double bookings.",
-    ],
-    forecast: [85, 85, 70, 70, 90, 90, 95, 95, 95, 100, 100, 100, 100, 100],
-  },
-  {
-    id: "dht11",
-    sku: "SENS-DHT11",
-    name: "DHT11 Temp & Humidity Sensor",
-    voltage: "3.3V-5V",
-    iface: "Digital",
-    statusLabel: "Out of Stock -> Auto-Suggest: BME280",
-    statusTone: "amber",
-    summary: "Rack B2 · Tray 01 · 0 of 6 free in requested window",
-    detailTitle: "Rule-Based Substitution Engine",
-    detailLines: [
-      "DHT22 Precision Sensor (100% match): 3.3V-5V, Digital, 6 free.",
-      "BME280 Environmental Sensor (75% match): 3.3V logic only — use a level shifter with 5V boards.",
-    ],
-    forecast: [18, 18, 18, 18, 60, 80, 80, 100, 100, 100, 100, 100, 100, 100],
-  },
-  {
-    id: "fluke",
-    sku: "TEST-FLUKE115",
-    name: "Fluke 115 Digital Multimeter",
-    voltage: "9V Battery",
-    iface: "Probe",
-    statusLabel: "1 Overdue Held",
-    statusTone: "red",
-    summary: "Cabinet E1 · Shelf 01 · Overdue hold blocks phantom stock",
-    detailTitle: "Overdue Risk & No-Dues Sync",
-    detailLines: [
-      "Overdue ISSUED units stay held across all future dates until physically returned.",
-      "Damaged or missing returns trigger a DamageFlag hold until resolved by Lab Admin.",
-    ],
-    forecast: [80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80],
-  },
-];
-
-const PROBLEM_CARDS = [
-  {
-    num: "01",
-    title: "Lost Hardware",
+    title: "Unaccounted hardware",
     icon: PackageX,
-    accent: "text-red-400 border-red-500/20 bg-red-500/10",
+    tone: "text-red-600 bg-red-50",
     detail:
-      "Paper logbooks leave microcontrollers, sensors, and multimeters untracked at semester end without condition history or accountability.",
+      "Paper logbooks leave microcontrollers, sensors, and meters untracked without condition history.",
   },
   {
-    num: "02",
-    title: "Exam-Week Conflicts",
-    icon: AlertTriangle,
-    accent: "text-amber-400 border-amber-500/20 bg-amber-500/10",
+    title: "Submission-week clashes",
+    icon: CalendarClock,
+    tone: "text-amber-600 bg-amber-50",
     detail:
-      "Without date-window forecasting or priority rules, hobby builds consume scarce hardware needed for Final Year Projects and lab exams.",
+      "Without date-window checks or priority rules, casual builds consume hardware needed for exams.",
   },
   {
-    num: "03",
-    title: "Manual Clearance Delays",
+    title: "Slow No-Dues sign-offs",
     icon: Clock,
-    accent: "text-cyan-400 border-cyan-500/20 bg-cyan-500/10",
+    tone: "text-blue-600 bg-blue-50",
     detail:
-      "Lab assistants flip through months of registers before signing No-Dues forms, delaying student clearances during graduation week.",
+      "Staff manually flip through months of paper registers before clearing students at semester end.",
   },
 ];
 
 type WorkflowKey = "forecasting" | "substitution" | "priority" | "nodues";
 
-const WORKFLOW_TABS: { id: WorkflowKey; num: string; label: string }[] = [
-  { id: "forecasting", num: "01", label: "Stock Forecasting" },
-  { id: "substitution", num: "02", label: "Part Substitution" },
-  { id: "priority", num: "03", label: "Priority Triage" },
-  { id: "nodues", num: "04", label: "Return & No-Dues" },
+const WORKFLOW_ITEMS: {
+  id: WorkflowKey;
+  label: string;
+  heading: string;
+  summary: string;
+  points: string[];
+}[] = [
+  {
+    id: "forecasting",
+    label: "Stock Forecasting",
+    heading: "Reserve exact borrowing dates without double-bookings",
+    summary:
+      "Students pick their Needed From and Return By window. Availability updates day by day so overlapping loans are blocked automatically.",
+    points: [
+      "Damaged units are excluded from usable stock automatically.",
+      "Overdue hardware stays held in forecasts until physically returned.",
+    ],
+  },
+  {
+    id: "substitution",
+    label: "Part Substitution",
+    heading: "Automatic compatible alternatives when a part is out",
+    summary:
+      "When a requested sensor is unavailable, LabSync suggests in-stock alternatives matched by category, voltage range, and interface.",
+    points: [
+      "One-click swap from the unavailable item directly to a compatible match.",
+      "Surfaces essential hardware notes, such as 3.3V level-shifter reminders.",
+    ],
+  },
+  {
+    id: "priority",
+    label: "Priority Triage",
+    heading: "Fair academic prioritization during stock shortages",
+    summary:
+      "Every booking receives a transparent priority score based on academic purpose and deadline proximity.",
+    points: [
+      "Final Year Projects and Lab Exams rank above hobby club requests when stock drops below 20%.",
+      "Lab Admins see clear priority reasons for every pending request.",
+    ],
+  },
+  {
+    id: "nodues",
+    label: "Return & No-Dues",
+    heading: "Structured return checks and live No-Dues clearance",
+    summary:
+      "Lab Admins log returns as Good, Damaged, or Missing. Once active loans and damage holds reach zero, clearance updates immediately.",
+    points: [
+      "Damaged returns pause new borrowing until replaced or settled.",
+      "Faculty verify any student clearance record live using its Reference ID.",
+    ],
+  },
 ];
 
 export function AuthPortal() {
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
-  const [selectedRack, setSelectedRack] = useState<RackPreviewId>("dht11");
   const [activeWorkflow, setActiveWorkflow] = useState<WorkflowKey>("forecasting");
 
   const [mode, setMode] = useState<"login" | "register">("login");
@@ -198,101 +173,222 @@ export function AuthPortal() {
     }
   }
 
-  const activeRackItem = RACK_ITEMS.find((r) => r.id === selectedRack) ?? RACK_ITEMS[0];
+  const currentWorkflow =
+    WORKFLOW_ITEMS.find((item) => item.id === activeWorkflow) ?? WORKFLOW_ITEMS[0];
 
   return (
-    <div className="min-h-screen bg-[#090D16] text-slate-100">
-      {/* Minimal Single-Line Header */}
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-800">
+      {/* Seamless Single-Line Header */}
       <header
         className={`sticky top-0 z-40 transition-[background-color,border-color] duration-200 ${
           scrolled
-            ? "border-b border-slate-800 bg-[#090D16]/95 backdrop-blur-md"
-            : "border-b border-transparent bg-[#090D16]/75 backdrop-blur-xs"
+            ? "border-b border-slate-200/80 bg-white/90 backdrop-blur-md"
+            : "border-b border-transparent bg-transparent"
         }`}
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <Link
             href="/"
-            className="flex items-center gap-2.5 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+            className="flex items-center gap-2.5 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-500/15 text-cyan-400">
-              <Cpu className="h-5 w-5" aria-hidden="true" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-white">
+              <Cpu className="h-4 w-4" aria-hidden="true" />
             </div>
-            <span className="text-xl font-bold tracking-tight text-white">LabSync</span>
+            <span className="text-lg font-semibold tracking-tight text-slate-900">LabSync</span>
           </Link>
 
           <nav aria-label="Primary navigation" className="hidden items-center gap-7 md:flex">
             <a
               href="#problem"
-              className="text-sm font-medium text-slate-300 transition-colors duration-150 hover:text-cyan-400"
+              className="text-sm font-medium text-slate-600 transition-colors duration-150 hover:text-slate-900"
             >
               Problem
             </a>
             <a
               href="#workflow"
-              className="text-sm font-medium text-slate-300 transition-colors duration-150 hover:text-cyan-400"
+              className="text-sm font-medium text-slate-600 transition-colors duration-150 hover:text-slate-900"
             >
               Workflow
             </a>
-            <a
-              href="#preview"
-              className="text-sm font-medium text-slate-300 transition-colors duration-150 hover:text-cyan-400"
-            >
-              Live Preview
-            </a>
             <Link
               href="/verify"
-              className="text-sm font-medium text-slate-300 transition-colors duration-150 hover:text-emerald-400"
+              className="text-sm font-medium text-slate-600 transition-colors duration-150 hover:text-slate-900"
             >
               Verify No-Dues
             </Link>
           </nav>
 
-          <div className="flex items-center gap-2.5">
-            <a
-              href="#access"
-              className="inline-flex whitespace-nowrap items-center gap-1.5 rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950 transition-[background-color,transform] duration-150 hover:-translate-y-0.5 hover:bg-cyan-400"
-            >
-              <span>Launch Demo</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
-          </div>
+          <a
+            href="#access"
+            className="inline-flex whitespace-nowrap items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 text-sm font-medium text-white transition-opacity duration-150 hover:opacity-95"
+          >
+            <span>Sign in</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
         </div>
       </header>
 
-      {/* Hero Section with Circuit Dot-Grid & Dual Immediate Demo CTAs */}
-      <section className="bg-circuit-grid relative overflow-hidden pt-12 pb-16 sm:pt-16 sm:pb-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mx-auto max-w-4xl text-center">
-            <div className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-slate-700/80 bg-[#111827] px-3.5 py-1.5 text-[13px] font-medium text-slate-200">
-              <span className="relative flex h-2 w-2" aria-hidden="true">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-              </span>
-              <span className="font-mono text-cyan-300">Campus Hardware &amp; Clearance OS</span>
-            </div>
-
-            <h1 className="animate-fade-up-delay-1 mt-6 text-4xl font-bold tracking-[-0.03em] leading-[1.06] text-white sm:text-5xl lg:text-6xl">
-              Precision campus lab inventory and automated No-Dues clearance
+      {/* Light Gradient Mesh Hero + Interactive Non-Static Visual */}
+      <section className="bg-hero-mesh pt-10 pb-14 sm:pt-14 sm:pb-18">
+        <div className="mx-auto max-w-6xl space-y-10 px-4 sm:px-6">
+          <div className="mx-auto max-w-2xl text-center">
+            <h1 className="animate-fade-up text-3xl font-semibold tracking-[-0.02em] leading-[1.15] text-slate-900 sm:text-4xl">
+              Smart campus lab inventory and instant No-Dues clearance
             </h1>
-
-            <p className="animate-fade-up-delay-2 mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-400 sm:text-lg">
-              Replace paper registers with 14-day stock forecasting, rule-based part substitutions,
-              academic priority triage, and live-verified clearance records.
+            <p className="animate-fade-up-delay-1 mx-auto mt-3.5 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-[15px]">
+              Replace paper hardware logbooks with live availability forecasting, compatible part
+              substitutions, academic priority triage, and verifiable clearance records.
             </p>
 
-            {/* Dual Immediate Action Buttons */}
-            <div className="animate-fade-up-delay-3 mt-8 flex flex-wrap items-center justify-center gap-3.5">
+            <div className="animate-fade-up-delay-2 mt-6 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
                 onClick={() => handleDemoLogin("STUDENT")}
                 disabled={demoLoading !== null || loading}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-cyan-500 px-5 py-3.5 text-sm font-semibold text-slate-950 transition-[background-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-cyan-400 hover:shadow-[0_0_24px_rgba(6,182,212,0.28)] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 disabled:opacity-60 sm:text-base"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-xs transition-transform duration-150 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-60"
               >
-                <UserCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>
-                  {demoLoading === "STUDENT" ? "Signing in..." : "Enter Student Demo"}
-                </span>
+                <UserCheck className="h-4 w-4" aria-hidden="true" />
+                <span>{demoLoading === "STUDENT" ? "Signing in..." : "Enter Student Demo"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleDemoLogin("ADMIN")}
+                disabled={demoLoading !== null || loading}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 shadow-2xs transition-[transform,border-color] duration-150 hover:-translate-y-0.5 hover:border-slate-300 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-60"
+              >
+                <Wrench className="h-4 w-4 text-blue-600" aria-hidden="true" />
+                <span>{demoLoading === "ADMIN" ? "Signing in..." : "Enter Lab Admin Demo"}</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="animate-fade-up-delay-2">
+            <LabFlowVisual />
+          </div>
+        </div>
+      </section>
+
+      <main>
+        {/* Problem Section */}
+        <section id="problem" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:py-18">
+          <div className="max-w-xl space-y-2">
+            <h2 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
+              Why paper lab registers slow everyone down
+            </h2>
+            <p className="text-sm leading-relaxed text-slate-600">
+              Manual sign-out sheets break down when project deadlines overlap across departments.
+            </p>
+          </div>
+
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            {PROBLEMS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <article
+                  key={item.title}
+                  className="rounded-2xl border border-slate-200/80 bg-white p-6 transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-blue-200"
+                >
+                  <div
+                    className={`inline-flex h-9 w-9 items-center justify-center rounded-xl ${item.tone}`}
+                  >
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </div>
+                  <h3 className="mt-4 text-[15px] font-semibold text-slate-900">{item.title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{item.detail}</p>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Workflow Section */}
+        <section id="workflow" className="border-t border-b border-slate-200/80 bg-white/80 py-14 lg:py-18">
+          <div className="mx-auto max-w-5xl space-y-7 px-4 sm:px-6">
+            <div className="max-w-xl space-y-2">
+              <h2 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
+                How LabSync works end to end
+              </h2>
+              <p className="text-sm leading-relaxed text-slate-600">
+                Select a stage to see how student bookings connect to lab approvals and No-Dues.
+              </p>
+            </div>
+
+            <div
+              role="tablist"
+              aria-label="Workflow stages"
+              className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 bg-slate-50/90 p-1.5 sm:grid-cols-4"
+            >
+              {WORKFLOW_ITEMS.map((item) => {
+                const active = activeWorkflow === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveWorkflow(item.id)}
+                    className={`cursor-pointer rounded-lg px-3.5 py-2 text-left text-[13px] font-medium transition-colors duration-150 ${
+                      active
+                        ? "bg-white text-blue-700 shadow-2xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="rounded-2xl border border-slate-200/80 bg-subtle-wash p-6 sm:p-8">
+              <h3 className="text-base font-semibold text-slate-900">{currentWorkflow.heading}</h3>
+              <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-slate-600">
+                {currentWorkflow.summary}
+              </p>
+              <ul className="mt-4 space-y-2">
+                {currentWorkflow.points.map((pt) => (
+                  <li key={pt} className="flex items-start gap-2 text-sm text-slate-700">
+                    <CheckCircle2
+                      className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
+                      aria-hidden="true"
+                    />
+                    <span>{pt}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* Sign In / Sign Up & Demo Section */}
+        <section id="access" className="mx-auto max-w-5xl space-y-7 px-4 py-14 sm:px-6 lg:py-18">
+          <div className="max-w-xl space-y-2">
+            <h2 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
+              Try the demo or sign in
+            </h2>
+            <p className="text-sm leading-relaxed text-slate-600">
+              Use one-click demo access for Student or Lab Admin, or sign in with college
+              credentials.
+            </p>
+          </div>
+
+          <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+            <div className="space-y-3.5 lg:col-span-5">
+              <button
+                type="button"
+                onClick={() => handleDemoLogin("STUDENT")}
+                disabled={demoLoading !== null || loading}
+                className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 p-4 text-left text-white shadow-xs transition-transform duration-150 hover:-translate-y-0.5 disabled:opacity-60"
+              >
+                <div>
+                  <div className="flex items-center gap-2 text-sm font-semibold">
+                    <UserCheck className="h-4 w-4" aria-hidden="true" />
+                    <span>
+                      {demoLoading === "STUDENT" ? "Signing in..." : "Enter Student Demo"}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-[13px] text-blue-100">Aarav Sharma · Student Portal</p>
+                </div>
                 <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </button>
 
@@ -300,503 +396,37 @@ export function AuthPortal() {
                 type="button"
                 onClick={() => handleDemoLogin("ADMIN")}
                 disabled={demoLoading !== null || loading}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-700 bg-[#111827] px-5 py-3.5 text-sm font-semibold text-slate-100 transition-[border-color,background-color,transform] duration-200 hover:-translate-y-0.5 hover:border-emerald-500/50 hover:bg-slate-800/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:opacity-60 sm:text-base"
+                className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left text-slate-800 transition-[transform,border-color] duration-150 hover:-translate-y-0.5 hover:border-blue-200 disabled:opacity-60"
               >
-                <Wrench className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
-                <span>
-                  {demoLoading === "ADMIN" ? "Signing in..." : "Enter Lab Admin Demo"}
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {/* Interactive Glassmorphic Component Rack Preview */}
-          <div
-            id="preview"
-            className="animate-fade-up-delay-3 mx-auto mt-12 max-w-5xl rounded-2xl border border-slate-800 bg-[#111827]/85 p-5 shadow-2xl backdrop-blur-md sm:p-6"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
-              <div className="flex items-center gap-2.5">
-                <Terminal className="h-4 w-4 text-cyan-400" aria-hidden="true" />
-                <span className="font-mono text-sm font-semibold text-slate-200">
-                  Live Component Rack Preview
-                </span>
-                <span className="font-mono text-[13px] text-slate-400">
-                  Click any component row to inspect rules
-                </span>
-              </div>
-
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-[13px] font-semibold text-emerald-300">
-                <span className="relative flex h-2 w-2" aria-hidden="true">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-                </span>
-                No-Dues Status: CLEARED
-              </div>
-            </div>
-
-            <div className="mt-5 grid gap-5 lg:grid-cols-12">
-              {/* Interactive Rack Rows */}
-              <div className="space-y-2.5 lg:col-span-7" role="listbox" aria-label="Sample hardware rack">
-                {RACK_ITEMS.map((item) => {
-                  const active = selectedRack === item.id;
-                  const statusColor =
-                    item.statusTone === "emerald"
-                      ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-                      : item.statusTone === "amber"
-                        ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
-                        : "border-red-500/30 bg-red-500/10 text-red-300";
-
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="option"
-                      aria-selected={active}
-                      onClick={() => setSelectedRack(item.id)}
-                      className={`flex w-full cursor-pointer flex-wrap items-center justify-between gap-3 rounded-xl border p-4 text-left transition-[border-color,background-color,transform] duration-150 ${
-                        active
-                          ? "border-cyan-500/60 bg-cyan-500/5"
-                          : "border-slate-800 bg-[#090D16]/70 hover:border-slate-700 hover:bg-[#090D16]"
-                      }`}
-                    >
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-[13px] font-semibold text-cyan-400">
-                            {item.sku}
-                          </span>
-                          <span className="font-mono text-[13px] text-slate-400">
-                            {item.voltage} · {item.iface}
-                          </span>
-                        </div>
-                        <p className="text-sm font-semibold text-white">{item.name}</p>
-                        <p className="text-[13px] text-slate-400">{item.summary}</p>
-                      </div>
-
-                      <span
-                        className={`shrink-0 rounded-full border px-3 py-1 font-mono text-[13px] font-semibold ${statusColor}`}
-                      >
-                        {item.statusLabel}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Inspector Panel */}
-              <div className="flex flex-col justify-between rounded-xl border border-slate-800 bg-[#090D16] p-5 lg:col-span-5">
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-[13px] font-semibold text-cyan-400">
-                      {activeRackItem.sku}
-                    </span>
-                    <span className="font-mono text-[13px] text-slate-400">
-                      {activeRackItem.voltage} · {activeRackItem.iface}
-                    </span>
-                  </div>
-                  <h2 className="text-base font-bold text-white">{activeRackItem.detailTitle}</h2>
-                  <ul className="space-y-2 text-sm leading-relaxed text-slate-300">
-                    {activeRackItem.detailLines.map((line) => (
-                      <li key={line} className="flex items-start gap-2">
-                        <CheckCircle2
-                          className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400"
-                          aria-hidden="true"
-                        />
-                        <span>{line}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="mt-5 space-y-1.5 border-t border-slate-800 pt-4">
-                  <div className="flex items-center justify-between font-mono text-[13px] text-slate-400">
-                    <span>14-Day Forecast</span>
-                    <span className="text-slate-200">{activeRackItem.name}</span>
-                  </div>
-                  <div className="flex h-7 items-end gap-1 rounded-lg border border-slate-800 bg-[#111827] px-2 py-1">
-                    {activeRackItem.forecast.map((h, i) => (
-                      <div
-                        key={i}
-                        className={`flex-1 rounded-[2px] transition-[height,background-color] duration-200 ${
-                          h <= 25
-                            ? "bg-red-500/80"
-                            : h <= 70
-                              ? "bg-amber-500"
-                              : "bg-emerald-500"
-                        }`}
-                        style={{ height: `${h}%` }}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <main>
-        {/* Problem Section: 3-Card Bento Grid with Monospace Tags */}
-        <section id="problem" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
-          <div className="max-w-2xl space-y-2.5">
-            <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              Why manual lab registers fail during peak semester weeks
-            </h2>
-            <p className="max-w-[65ch] text-base leading-relaxed text-slate-400">
-              Paper sign-out sheets break down when hundreds of students borrow sensors,
-              microcontrollers, and measurement tools simultaneously.
-            </p>
-          </div>
-
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {PROBLEM_CARDS.map((card) => {
-              const Icon = card.icon;
-              return (
-                <article
-                  key={card.num}
-                  className="group rounded-2xl border border-slate-800 bg-[#111827] p-6 transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-1 hover:border-cyan-500/40 hover:shadow-[0_12px_30px_rgba(6,182,212,0.08)]"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-sm font-bold text-cyan-400">{card.num}</span>
-                    <div
-                      className={`flex h-9 w-9 items-center justify-center rounded-lg border ${card.accent}`}
-                    >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                    </div>
-                  </div>
-                  <h3 className="mt-5 text-lg font-semibold text-white">{card.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-400">{card.detail}</p>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Interactive Workflow Explorer */}
-        <section id="workflow" className="border-t border-b border-slate-800 bg-[#0D1320] py-16 lg:py-20">
-          <div className="mx-auto max-w-6xl space-y-8 px-4 sm:px-6">
-            <div className="max-w-3xl space-y-2">
-              <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                End-to-end automated lab workflow
-              </h2>
-              <p className="max-w-[65ch] text-base leading-relaxed text-slate-400">
-                Inspect each deterministic engine from date-window reservation to public No-Dues
-                verification.
-              </p>
-            </div>
-
-            <div
-              role="tablist"
-              aria-label="LabSync workflow stages"
-              className="grid grid-cols-1 gap-1.5 rounded-xl border border-slate-800 bg-[#090D16] p-1.5 sm:grid-cols-2 lg:grid-cols-4"
-            >
-              {WORKFLOW_TABS.map((tab) => {
-                const isActive = activeWorkflow === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => setActiveWorkflow(tab.id)}
-                    className={`flex cursor-pointer items-center gap-2.5 rounded-lg px-4 py-2.5 text-left text-sm font-semibold transition-[background-color,color] duration-150 ${
-                      isActive
-                        ? "bg-cyan-500/15 text-cyan-300 ring-1 ring-cyan-500/40"
-                        : "text-slate-400 hover:bg-slate-800/50 hover:text-slate-200"
-                    }`}
-                  >
-                    <span className="font-mono text-[13px] text-cyan-400">{tab.num}</span>
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="rounded-2xl border border-slate-800 bg-[#111827] p-6 sm:p-8">
-              {activeWorkflow === "forecasting" && (
-                <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
-                  <div className="space-y-4 lg:col-span-6">
-                    <div className="flex items-center gap-2.5 text-cyan-400">
-                      <CalendarClock className="h-5 w-5" aria-hidden="true" />
-                      <h3 className="text-lg font-bold text-white">
-                        Date-window forecasting and overdue protection
-                      </h3>
-                    </div>
-                    <p className="max-w-[65ch] text-sm leading-relaxed text-slate-300">
-                      Students pick Needed From and Return By dates before reserving. LabSync
-                      evaluates day-by-day commitments across pending, approved, and issued loans
-                      inside atomic database transactions.
-                    </p>
-                    <ul className="space-y-2 text-sm text-slate-300">
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
-                        <span>Usable stock automatically subtracts damaged or missing units.</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
-                        <span>
-                          Overdue issued loans remain held indefinitely until physically returned.
-                        </span>
-                      </li>
-                    </ul>
-                  </div>
-
-                  <div className="space-y-4 rounded-xl border border-slate-800 bg-[#090D16] p-5 lg:col-span-6">
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <p className="font-mono text-[13px] text-cyan-400">TEST-FLUKE115</p>
-                        <p className="text-base font-semibold text-white">
-                          Fluke 115 Digital Multimeter
-                        </p>
-                      </div>
-                      <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-0.5 font-mono text-[13px] font-semibold text-emerald-300">
-                        5/6 Free
-                      </span>
-                    </div>
-                    <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-[13px] text-red-300">
-                      1 overdue unit held in the field; excluded from future restock dates until
-                      logged back in.
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {activeWorkflow === "substitution" && (
-                <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
-                  <div className="space-y-4 lg:col-span-6">
-                    <div className="flex items-center gap-2.5 text-cyan-400">
-                      <GitCompareArrows className="h-5 w-5" aria-hidden="true" />
-                      <h3 className="text-lg font-bold text-white">
-                        Rule-based compatible hardware substitution
-                      </h3>
-                    </div>
-                    <p className="max-w-[65ch] text-sm leading-relaxed text-slate-300">
-                      When an item like DHT11 has zero units free in the chosen window, LabSync
-                      ranks in-stock alternatives by category (+50), voltage match (+25/+15), and
-                      interface protocol (+25/+10).
-                    </p>
-                    <ul className="space-y-2 text-sm text-slate-300">
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
-                        <span>One-click substitute swap inside the reservation modal.</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
-                        <span>Explicit voltage and level-shifter safety warnings surfaced inline.</span>
-                      </li>
-                    </ul>
-                  </div>
-
-                  <div className="space-y-3 rounded-xl border border-slate-800 bg-[#090D16] p-5 lg:col-span-6">
-                    <div className="flex items-center justify-between rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3.5">
-                      <div>
-                        <p className="text-sm font-semibold text-white">DHT22 Precision Sensor</p>
-                        <p className="font-mono text-[13px] text-slate-300">
-                          SENS-DHT22 · 3.3V-5V · Digital
-                        </p>
-                      </div>
-                      <span className="font-mono text-[13px] font-semibold text-emerald-300">
-                        100% Match
-                      </span>
-                    </div>
-                    <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3.5">
-                      <div className="flex items-center justify-between">
-                        <p className="text-sm font-semibold text-white">BME280 Environmental</p>
-                        <span className="font-mono text-[13px] font-semibold text-amber-300">
-                          75% Match
-                        </span>
-                      </div>
-                      <p className="mt-1 font-mono text-[13px] text-amber-200">
-                        3.3V only; use bidirectional level shifter on 5V boards.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {activeWorkflow === "priority" && (
-                <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
-                  <div className="space-y-4 lg:col-span-6">
-                    <div className="flex items-center gap-2.5 text-amber-400">
-                      <AlertTriangle className="h-5 w-5" aria-hidden="true" />
-                      <h3 className="text-lg font-bold text-white">
-                        Academic priority and low-stock contention triage
-                      </h3>
-                    </div>
-                    <p className="max-w-[65ch] text-sm leading-relaxed text-slate-300">
-                      Requests compute a deterministic 0 to 100 priority score from academic purpose
-                      and deadline proximity. When usable stock drops below 20%, academic requests
-                      receive a +20 contention boost.
-                    </p>
-                    <ul className="space-y-2 text-sm text-slate-300">
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
-                        <span>Final Year Project (+50) and Lab Exam (+45) outrank Hobby Club (+10).</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
-                        <span>Clear contention explanations displayed in the Admin queue.</span>
-                      </li>
-                    </ul>
-                  </div>
-
-                  <div className="space-y-3 rounded-xl border border-slate-800 bg-[#090D16] p-5 lg:col-span-6">
-                    <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3.5">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-semibold text-white">
-                          Priya Patel · Final Year Project
-                        </span>
-                        <span className="font-mono text-[13px] font-bold text-amber-300">
-                          95 / 100
-                        </span>
-                      </div>
-                      <p className="mt-1 text-[13px] text-amber-200">
-                        Critical contention (&lt;20% ESP32 stock): ranked above Hobby Club.
-                      </p>
-                    </div>
-                    <div className="rounded-lg border border-slate-800 p-3.5">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-semibold text-slate-200">
-                          Rohan Verma · Hobby Club
-                        </span>
-                        <span className="font-mono text-[13px] font-semibold text-slate-400">
-                          35 / 100
-                        </span>
-                      </div>
-                      <p className="mt-1 text-[13px] text-slate-400">
-                        Hobby Club (+10), deadline (+25)
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {activeWorkflow === "nodues" && (
-                <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
-                  <div className="space-y-4 lg:col-span-6">
-                    <div className="flex items-center gap-2.5 text-emerald-400">
-                      <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-                      <h3 className="text-lg font-bold text-white">
-                        Return inspection, damage holds, and live No-Dues
-                      </h3>
-                    </div>
-                    <p className="max-w-[65ch] text-sm leading-relaxed text-slate-300">
-                      Lab Admins inspect returns as Returned Good, Damaged, or Missing. Damaged
-                      returns create an account hold until settled. Once active loans and holds hit
-                      zero, a verifiable Reference ID clears automatically.
-                    </p>
-                    <ul className="space-y-2 text-sm text-slate-300">
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
-                        <span>Live check: 0 active loans + 0 unresolved damage flags.</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
-                        <span>Faculty verify any Reference ID publicly at /verify.</span>
-                      </li>
-                    </ul>
-                  </div>
-
-                  <div className="space-y-3 rounded-xl border border-emerald-500/30 bg-[#090D16] p-5 lg:col-span-6">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-mono text-[13px] text-slate-400">
-                          ND-2026-CS2026042-477494
-                        </p>
-                        <p className="text-base font-bold text-white">Cleared: No hardware dues</p>
-                      </div>
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1 font-mono text-[13px] font-semibold text-emerald-300">
-                        <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
-                        VALID
-                      </span>
-                    </div>
-                    <p className="text-[13px] text-slate-300">
-                      Student: Aarav Sharma (CS2026-042) · 0 active loans · 0 unresolved holds.
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
-
-        {/* Sign In / Sign Up & Demo Access */}
-        <section id="access" className="mx-auto max-w-6xl space-y-8 px-4 py-16 sm:px-6 lg:py-20">
-          <div className="max-w-3xl space-y-2">
-            <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              Launch a live demo or sign in with college credentials
-            </h2>
-            <p className="max-w-[65ch] text-base leading-relaxed text-slate-400">
-              Jump directly into the Student or Lab Admin workspace with signed session cookies, or
-              register a student account.
-            </p>
-          </div>
-
-          <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-            {/* Left: One-Click Demo Buttons */}
-            <div className="space-y-4 lg:col-span-6">
-              <button
-                type="button"
-                onClick={() => handleDemoLogin("STUDENT")}
-                disabled={demoLoading !== null || loading}
-                className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-xl border border-cyan-500/40 bg-cyan-500 p-5 text-left text-slate-950 transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-cyan-400 hover:shadow-[0_0_24px_rgba(6,182,212,0.22)] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 disabled:opacity-60"
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-base font-bold">
-                    <UserCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <div>
+                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                    <Wrench className="h-4 w-4 text-blue-600" aria-hidden="true" />
                     <span>
-                      {demoLoading === "STUDENT"
-                        ? "Signing in as Student..."
-                        : "Enter Student Demo"}
+                      {demoLoading === "ADMIN" ? "Signing in..." : "Enter Lab Admin Demo"}
                     </span>
                   </div>
-                  <p className="font-mono text-[13px] font-medium text-slate-900">
-                    Aarav Sharma · CS2026-042 · Catalog, Substitutions &amp; No-Dues
+                  <p className="mt-0.5 text-[13px] text-slate-500">
+                    Prof. Vikram Kulkarni · Lab Admin
                   </p>
                 </div>
-                <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
               </button>
 
-              <button
-                type="button"
-                onClick={() => handleDemoLogin("ADMIN")}
-                disabled={demoLoading !== null || loading}
-                className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-xl border border-slate-700 bg-[#111827] p-5 text-left text-white transition-[transform,border-color,background-color] duration-200 hover:-translate-y-0.5 hover:border-emerald-500/50 hover:bg-slate-800/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:opacity-60"
+              <Link
+                href="/verify"
+                className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 text-sm font-medium text-slate-700 transition-colors duration-150 hover:border-emerald-200 hover:bg-emerald-50/40"
               >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-base font-bold">
-                    <Wrench className="h-5 w-5 shrink-0 text-emerald-400" aria-hidden="true" />
-                    <span>
-                      {demoLoading === "ADMIN"
-                        ? "Signing in as Admin..."
-                        : "Enter Lab Admin Demo"}
-                    </span>
-                  </div>
-                  <p className="font-mono text-[13px] text-slate-400">
-                    Prof. Vikram Kulkarni · ECE · Priority Triage, Returns &amp; Holds
-                  </p>
-                </div>
-                <ArrowRight className="h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
-              </button>
-
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-[#111827] p-4">
-                <div className="flex items-center gap-2.5 text-sm text-slate-300">
-                  <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-400" aria-hidden="true" />
-                  <span>Need to verify a student&apos;s No-Dues Reference ID?</span>
-                </div>
-                <Link
-                  href="/verify"
-                  className="font-mono text-[13px] font-semibold text-cyan-400 hover:text-cyan-300"
-                >
-                  Open /verify -&gt;
-                </Link>
-              </div>
+                <span className="flex items-center gap-2">
+                  <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                  Verify a No-Dues certificate
+                </span>
+                <ArrowRight className="h-4 w-4 text-slate-400" aria-hidden="true" />
+              </Link>
             </div>
 
-            {/* Right: College Sign In / Student Sign Up Box */}
-            <div className="rounded-xl border border-slate-800 bg-[#111827] p-6 lg:col-span-6">
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-7">
               <div
-                className="mb-5 flex rounded-lg border border-slate-800 bg-[#090D16] p-1"
+                className="mb-5 flex rounded-lg border border-slate-200 bg-slate-50 p-1"
                 role="tablist"
                 aria-label="Authentication mode"
               >
@@ -808,10 +438,10 @@ export function AuthPortal() {
                     setMode("login");
                     setError(null);
                   }}
-                  className={`flex-1 cursor-pointer rounded-md py-2 text-sm font-semibold transition-colors duration-150 ${
+                  className={`flex-1 cursor-pointer rounded-md py-2 text-sm font-medium transition-colors duration-150 ${
                     mode === "login"
-                      ? "bg-cyan-500 text-slate-950"
-                      : "text-slate-400 hover:text-white"
+                      ? "bg-white text-slate-900 shadow-2xs"
+                      : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
                   College sign in
@@ -824,10 +454,10 @@ export function AuthPortal() {
                     setMode("register");
                     setError(null);
                   }}
-                  className={`flex-1 cursor-pointer rounded-md py-2 text-sm font-semibold transition-colors duration-150 ${
+                  className={`flex-1 cursor-pointer rounded-md py-2 text-sm font-medium transition-colors duration-150 ${
                     mode === "register"
-                      ? "bg-cyan-500 text-slate-950"
-                      : "text-slate-400 hover:text-white"
+                      ? "bg-white text-slate-900 shadow-2xs"
+                      : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
                   Student sign up
@@ -837,7 +467,7 @@ export function AuthPortal() {
               {error && (
                 <div
                   role="alert"
-                  className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-300"
+                  className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800"
                 >
                   {error}
                 </div>
@@ -849,7 +479,7 @@ export function AuthPortal() {
                     <div>
                       <label
                         htmlFor="name"
-                        className="mb-1.5 block text-[13px] font-medium text-slate-300"
+                        className="mb-1.5 block text-[13px] font-medium text-slate-700"
                       >
                         Full name
                       </label>
@@ -860,14 +490,14 @@ export function AuthPortal() {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Ananya Deshmukh"
-                        className="w-full rounded-lg border border-slate-700 bg-[#090D16] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                        className="w-full rounded-lg border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none"
                       />
                     </div>
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div>
                         <label
                           htmlFor="rollNumber"
-                          className="mb-1.5 block text-[13px] font-medium text-slate-300"
+                          className="mb-1.5 block text-[13px] font-medium text-slate-700"
                         >
                           Roll number
                         </label>
@@ -878,13 +508,13 @@ export function AuthPortal() {
                           value={rollNumber}
                           onChange={(e) => setRollNumber(e.target.value)}
                           placeholder="CS2026-105"
-                          className="w-full rounded-lg border border-slate-700 bg-[#090D16] px-3 py-2 font-mono text-sm text-white placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                          className="w-full rounded-lg border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm tabular-nums text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none"
                         />
                       </div>
                       <div>
                         <label
                           htmlFor="department"
-                          className="mb-1.5 block text-[13px] font-medium text-slate-300"
+                          className="mb-1.5 block text-[13px] font-medium text-slate-700"
                         >
                           Department
                         </label>
@@ -894,7 +524,7 @@ export function AuthPortal() {
                           required
                           value={department}
                           onChange={(e) => setDepartment(e.target.value)}
-                          className="w-full rounded-lg border border-slate-700 bg-[#090D16] px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                          className="w-full rounded-lg border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none"
                         />
                       </div>
                     </div>
@@ -904,7 +534,7 @@ export function AuthPortal() {
                 <div>
                   <label
                     htmlFor="email"
-                    className="mb-1.5 block text-[13px] font-medium text-slate-300"
+                    className="mb-1.5 block text-[13px] font-medium text-slate-700"
                   >
                     College email
                   </label>
@@ -916,14 +546,14 @@ export function AuthPortal() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@labsync.edu"
-                    className="w-full rounded-lg border border-slate-700 bg-[#090D16] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="password"
-                    className="mb-1.5 block text-[13px] font-medium text-slate-300"
+                    className="mb-1.5 block text-[13px] font-medium text-slate-700"
                   >
                     Password
                   </label>
@@ -935,14 +565,14 @@ export function AuthPortal() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={mode === "login" ? "Enter your password" : "Minimum 8 characters"}
-                    className="w-full rounded-lg border border-slate-700 bg-[#090D16] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={loading || demoLoading !== null}
-                  className="w-full cursor-pointer rounded-lg border border-slate-600 bg-slate-800 px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:border-cyan-500/50 hover:bg-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 disabled:opacity-60"
+                  className="w-full cursor-pointer rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 disabled:opacity-60"
                 >
                   {loading
                     ? "Authenticating..."
@@ -951,38 +581,29 @@ export function AuthPortal() {
                       : "Create student account"}
                 </button>
               </form>
-
-              <div className="mt-5 space-y-1 border-t border-slate-800 pt-4 font-mono text-[13px] text-slate-400">
-                <p className="font-sans font-semibold text-slate-200">Demo accounts</p>
-                <p>Student: aarav.sharma@labsync.edu / Student@123</p>
-                <p>Admin: admin@labsync.edu / Admin@123</p>
-              </div>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-slate-800 bg-[#090D16]">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-sm text-slate-400 sm:px-6">
-          <div className="flex items-center gap-2 font-semibold text-white">
-            <Cpu className="h-4 w-4 text-cyan-400" aria-hidden="true" />
+      <footer className="border-t border-slate-200/80 bg-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-5 text-sm text-slate-500 sm:px-6">
+          <div className="flex items-center gap-2 font-medium text-slate-900">
+            <Cpu className="h-4 w-4 text-blue-600" aria-hidden="true" />
             <span>LabSync</span>
           </div>
           <div className="flex flex-wrap items-center gap-5">
-            <a href="#problem" className="hover:text-cyan-400">
+            <a href="#problem" className="hover:text-slate-900">
               Problem
             </a>
-            <a href="#workflow" className="hover:text-cyan-400">
+            <a href="#workflow" className="hover:text-slate-900">
               Workflow
             </a>
-            <a href="#preview" className="hover:text-cyan-400">
-              Live Preview
-            </a>
-            <Link href="/verify" className="hover:text-emerald-400">
+            <Link href="/verify" className="hover:text-slate-900">
               Verify No-Dues
             </Link>
-            <a href="#access" className="font-medium text-cyan-400 hover:text-cyan-300">
-              Launch Demo
+            <a href="#access" className="font-medium text-blue-600 hover:text-blue-700">
+              Sign in
             </a>
           </div>
         </div>

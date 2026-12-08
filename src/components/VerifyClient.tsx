@@ -76,20 +76,19 @@ export function VerifyClient({ initialRefId }: { initialRefId?: string }) {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-10 sm:px-6">
-      <div className="no-print space-y-2">
-        <h1 className="text-2xl font-bold tracking-tight text-white">
+      <div className="no-print space-y-1.5">
+        <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
           Public Lab No-Dues Verification
         </h1>
-        <p className="max-w-[65ch] text-sm text-slate-400">
-          Faculty and exam coordinators can enter a student&apos;s Digital No-Dues Reference ID to
-          verify live hardware clearance against the campus laboratory database.
+        <p className="max-w-[65ch] text-sm text-slate-600">
+          Enter a Digital No-Dues Reference ID to verify live hardware clearance status.
         </p>
       </div>
 
       <form onSubmit={handleSearch} className="no-print flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
             aria-hidden="true"
           />
           <input
@@ -98,13 +97,13 @@ export function VerifyClient({ initialRefId }: { initialRefId?: string }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="ND-2026-CS2026042-XXXXXX"
             aria-label="Digital No-Dues Reference ID"
-            className="w-full rounded-lg border border-slate-700 bg-[#111827] py-2.5 pl-9 pr-3 font-mono text-sm tabular-nums text-white placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+            className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm tabular-nums text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
           />
         </div>
         <button
           type="submit"
           disabled={loading}
-          className="cursor-pointer rounded-lg bg-cyan-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition-colors duration-150 hover:bg-cyan-400 disabled:opacity-60"
+          className="cursor-pointer rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-2.5 text-sm font-medium text-white transition-opacity duration-150 hover:opacity-95 disabled:opacity-60"
         >
           {loading ? "Verifying..." : "Verify ID"}
         </button>
@@ -113,40 +112,40 @@ export function VerifyClient({ initialRefId }: { initialRefId?: string }) {
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-300"
+          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
         >
           {error}
         </div>
       )}
 
       {result && (
-        <article className="rounded-xl border border-slate-800 bg-[#111827] p-6 sm:p-8 print:border-slate-300 print:bg-white print:text-slate-900">
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800 pb-5 print:border-slate-200">
+        <article className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-5">
             <div className="flex items-center gap-3.5">
               {result.isValid ? (
-                <div className="flex h-12 w-12 items-center justify-center rounded-full border border-emerald-500/40 bg-emerald-500/15 text-emerald-400">
-                  <ShieldCheck className="h-6 w-6" aria-hidden="true" />
+                <div className="flex h-11 w-11 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700">
+                  <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                 </div>
               ) : (
-                <div className="flex h-12 w-12 items-center justify-center rounded-full border border-red-500/40 bg-red-500/15 text-red-400">
-                  <ShieldAlert className="h-6 w-6" aria-hidden="true" />
+                <div className="flex h-11 w-11 items-center justify-center rounded-full border border-red-200 bg-red-50 text-red-700">
+                  <ShieldAlert className="h-5 w-5" aria-hidden="true" />
                 </div>
               )}
               <div>
-                <p className="font-mono text-[13px] font-medium text-cyan-400 print:text-slate-600">
-                  LabSync official clearance record
+                <p className="text-[13px] font-medium text-slate-500">
+                  LabSync clearance record
                 </p>
-                <h2 className="text-xl font-bold text-white print:text-slate-900">
+                <h2 className="text-lg font-semibold text-slate-900">
                   {result.isValid ? "Cleared: No hardware dues" : "Hold active: Not cleared"}
                 </h2>
               </div>
             </div>
 
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[13px] font-semibold ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[13px] font-medium ${
                 result.isValid
-                  ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300 print:text-emerald-800"
-                  : "border-red-500/40 bg-red-500/15 text-red-300 print:text-red-800"
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                  : "border-red-200 bg-red-50 text-red-800"
               }`}
             >
               {result.isValid ? (
@@ -159,36 +158,34 @@ export function VerifyClient({ initialRefId }: { initialRefId?: string }) {
           </div>
 
           <dl className="mt-6 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-lg border border-slate-800 bg-[#090D16] p-4 print:border-slate-200 print:bg-slate-50">
-              <dt className="text-[13px] font-medium text-slate-400">Student name</dt>
-              <dd className="mt-1 text-base font-semibold text-white print:text-slate-900">
-                {result.student.name}
-              </dd>
+            <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
+              <dt className="text-[13px] text-slate-500">Student name</dt>
+              <dd className="mt-1 text-sm font-semibold text-slate-900">{result.student.name}</dd>
             </div>
-            <div className="rounded-lg border border-slate-800 bg-[#090D16] p-4 print:border-slate-200 print:bg-slate-50">
-              <dt className="text-[13px] font-medium text-slate-400">Roll number</dt>
-              <dd className="mt-1 font-mono text-base font-semibold tabular-nums text-white print:text-slate-900">
+            <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
+              <dt className="text-[13px] text-slate-500">Roll number</dt>
+              <dd className="mt-1 text-sm font-semibold tabular-nums text-slate-900">
                 {result.student.rollNumber || "N/A"}
               </dd>
             </div>
-            <div className="rounded-lg border border-slate-800 bg-[#090D16] p-4 print:border-slate-200 print:bg-slate-50">
-              <dt className="text-[13px] font-medium text-slate-400">Department</dt>
-              <dd className="mt-1 text-sm font-medium text-white print:text-slate-900">
+            <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
+              <dt className="text-[13px] text-slate-500">Department</dt>
+              <dd className="mt-1 text-sm font-medium text-slate-900">
                 {result.student.department}
               </dd>
             </div>
-            <div className="rounded-lg border border-slate-800 bg-[#090D16] p-4 print:border-slate-200 print:bg-slate-50">
-              <dt className="text-[13px] font-medium text-slate-400">Certificate Reference ID</dt>
-              <dd className="mt-1 font-mono text-sm font-semibold tabular-nums text-cyan-300 print:text-slate-900">
+            <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
+              <dt className="text-[13px] text-slate-500">Certificate Reference ID</dt>
+              <dd className="mt-1 text-sm font-semibold tabular-nums text-slate-900">
                 {result.referenceId}
               </dd>
             </div>
           </dl>
 
           {!result.isValid && result.evaluation.blockers.length > 0 && (
-            <div className="mt-5 rounded-lg border border-red-500/40 bg-red-500/10 p-4">
-              <h3 className="text-[13px] font-semibold text-red-300">Clearance blockers</h3>
-              <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-red-200">
+            <div className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4">
+              <h3 className="text-[13px] font-semibold text-red-800">Clearance blockers</h3>
+              <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-red-800">
                 {result.evaluation.blockers.map((b) => (
                   <li key={b}>{b}</li>
                 ))}
@@ -197,21 +194,20 @@ export function VerifyClient({ initialRefId }: { initialRefId?: string }) {
           )}
 
           {result.isValid && (
-            <p className="mt-5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-200 print:text-emerald-900">
-              Verified against live campus lab database: 0 active hardware loans and 0 unresolved
-              damage or missing equipment holds.
+            <p className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50/80 p-4 text-sm text-emerald-900">
+              Verified against live database: 0 active hardware loans and 0 unresolved damage holds.
             </p>
           )}
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-4 text-[13px] text-slate-400 print:border-slate-200">
-            <div className="flex items-center gap-1.5 font-mono tabular-nums">
-              <Clock className="h-4 w-4 text-cyan-400" aria-hidden="true" />
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-[13px] text-slate-500">
+            <div className="flex items-center gap-1.5 tabular-nums">
+              <Clock className="h-4 w-4" aria-hidden="true" />
               Verified at {new Date(result.verifiedAt).toLocaleString()}
             </div>
             <button
               type="button"
               onClick={() => window.print()}
-              className="no-print inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-[#090D16] px-3.5 py-1.5 text-[13px] font-medium text-slate-200 hover:border-cyan-500/50 hover:text-white"
+              className="no-print inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-[13px] font-medium text-slate-700 hover:bg-slate-50"
             >
               <Printer className="h-4 w-4" aria-hidden="true" />
               Print certificate

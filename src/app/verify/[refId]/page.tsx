@@ -11,7 +11,7 @@ export default async function VerifyRefPage({
   const { refId } = await params;
 
   return (
-    <div className="min-h-screen bg-[#090D16]">
+    <div className="min-h-screen bg-[#F8FAFC] bg-hero-mesh">
       <Navbar user={user} />
       <VerifyClient initialRefId={decodeURIComponent(refId)} />
     </div>
